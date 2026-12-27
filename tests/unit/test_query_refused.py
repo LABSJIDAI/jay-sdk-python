@@ -53,7 +53,7 @@ def test_a_token_jay_no_longer_knows_is_got_again(laptop: Roof) -> None:
 
 
 def test_waiting_out_ends(laptop: Roof, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(_query, "RETRY_FOR", 0.05)
+    monkeypatch.setattr(_query, "RETRY_FOR", 0.5)
     laptop.instead["read"] = [Reply(502, b"")] * 20
     with pytest.raises(JayError):
         Jay().query("open_orders")

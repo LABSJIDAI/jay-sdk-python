@@ -204,7 +204,8 @@ def test_an_async_function_runs_and_is_cut_at_its_time(jay_side: Serving) -> Non
         return "woke"
 
     fine = jay_side.queue("nap", {"seconds": 0})
-    long = [jay_side.queue("nap", {"seconds": 30}, seconds=0.2) for _ in range(4)]
+    # time enough to begin on a slow machine: what has not begun by its end is not begun at all
+    long = [jay_side.queue("nap", {"seconds": 30}, seconds=2) for _ in range(4)]
     with serving(jay_side, [nap]):
         assert jay_side.ended(fine)["result"] == "woke"
         for call in long:

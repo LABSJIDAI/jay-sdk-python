@@ -274,6 +274,22 @@ def test_two_processes_send_the_same_waiting_report(
     assert warnings(caplog) == []
 
 
+def test_a_file_that_another_program_reads_is_replaced_and_dropped(
+    stub: Stub, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Windows refuses both for as long as it is open."""
+    disk = make(stub)._disk
+    assert disk is not None
+    disk.set_stopped(PROGRAM, on=True)
+    [path] = disk.folder.glob("stop-*.json")
+    for change in (lambda: disk.set_stopped(PROGRAM, on=True), lambda: disk.drop(path)):
+        held = path.open("rb")
+        threading.Timer(0.05, held.close).start()
+        change()
+        held.close()
+    assert not path.exists() and warnings(caplog) == []
+
+
 def test_a_waiting_start_is_never_later_than_its_end(
     stub: Stub, monkeypatch: pytest.MonkeyPatch
 ) -> None:

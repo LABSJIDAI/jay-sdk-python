@@ -12,6 +12,7 @@ import logging
 import os
 import re
 import stat
+import sys
 import threading
 import time
 import uuid
@@ -79,6 +80,20 @@ def movable(found: os.stat_result) -> bool:
     return bool(found.st_mode & stat.S_IWOTH and not found.st_mode & stat.S_ISVTX)
 
 
+def _let_go(job: Callable[[], _T]) -> _T:
+    """`job`, again for 0.2 s while Windows refuses it: there a file that another program has
+    open, if only to read it, is not removed or replaced, and one being removed is not opened.
+    """
+    for _ in range(10):
+        try:
+            return job()
+        except PermissionError:
+            if sys.platform != "win32":
+                raise
+            time.sleep(0.02)
+    return job()
+
+
 def write_whole(path: Path, data: bytes) -> None:
     """Written beside and renamed, so it is whole or not there, and the user's alone."""
     # who removes a key drops every file beside, this one too: then it is written again
@@ -98,7 +113,7 @@ def _beside(path: Path, data: bytes) -> None:
             file.write(data)
             file.flush()
             os.fsync(file.fileno())
-        os.replace(beside, path)
+        _let_go(lambda: os.replace(beside, path))
     except BaseException:
         with suppress(OSError):
             os.unlink(beside)
@@ -195,7 +210,7 @@ class Disk:
     def drop(self, path: Path) -> bool:
         """Whether this call removed it."""
         try:
-            os.unlink(path)
+            _let_go(lambda: os.unlink(path))
         except FileNotFoundError:
             return False  # another process was first
         except OSError as failure:
@@ -239,7 +254,9 @@ class Disk:
         try:
             found = os.lstat(path)
             if stat.S_ISREG(found.st_mode) and found.st_size <= _MAX_FILE:
-                with os.fdopen(os.open(path, os.O_RDONLY | _NOFOLLOW), "rb") as file:
+                with os.fdopen(
+                    _let_go(lambda: os.open(path, os.O_RDONLY | _NOFOLLOW)), "rb"
+                ) as file:
                     raw = file.read(_MAX_FILE + 1)
                 if len(raw) <= _MAX_FILE:
                     with suppress(ValueError, RecursionError):
