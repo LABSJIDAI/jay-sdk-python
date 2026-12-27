@@ -5,10 +5,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from cli import until
 from paired import pair
 from roof import Roof
 from server import Stub
-from serving import Serving, serving, until
+from serving import Serving, serving
 
 from jay_sdk import Jay, JayError, _client, tool
 from jay_sdk._access import Usage, address
