@@ -36,6 +36,9 @@ def laptop(roof: Roof, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFi
     return roof
 
 
+no_modes = pytest.mark.skipif(sys.platform == "win32", reason="no modes there")
+
+
 def doctor(capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, list[dict[str, Any]]]:
     ended = main(["doctor", "--json", *args])
     said = json.loads(capsys.readouterr().out)
@@ -145,6 +148,7 @@ def test_several_pairings_are_named(
     assert "jay machine enroll" in wrong(capsys, "pairing", "not_paired", "--name", "three")
 
 
+@no_modes
 def test_a_key_file_others_can_read(
     laptop: Roof, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -267,7 +271,13 @@ def test_a_report_key_does_not_pass_for_a_pairing_that_was_named(
     wrong(capsys, "pairing", "not_paired", "--name", name)
 
 
-@pytest.mark.parametrize(("spoil", "word"), [("rights", "0600"), ("content", "whole")])
+@pytest.mark.parametrize(
+    ("spoil", "word"),
+    [
+        pytest.param("rights", "0600", marks=no_modes),
+        ("content", "whole"),
+    ],
+)
 def test_a_report_key_does_not_skip_a_file_that_cannot_be_used(
     laptop: Roof,
     monkeypatch: pytest.MonkeyPatch,

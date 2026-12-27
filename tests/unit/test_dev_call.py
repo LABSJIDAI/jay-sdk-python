@@ -155,6 +155,7 @@ def test_call_says_a_tools_words_whole(
     assert "w" * 499 + "!" in capsys.readouterr().err
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="signals of another kind")
 def test_dev_says_that_it_waits_for_the_version_before(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -109,7 +109,8 @@ def test_the_sign_ins_tokens_are_never_written_down(
         assert secret not in said
     for secret in (ACCESS, ID, REFRESH, *roof.issued):
         assert secret.encode() not in kept
-    assert stat.S_IMODE(key_files(tmp_path)[0].stat().st_mode) == 0o600
+    if sys.platform != "win32":
+        assert stat.S_IMODE(key_files(tmp_path)[0].stat().st_mode) == 0o600
 
 
 def test_signing_in_again_replaces_the_former_pairing_and_says_so(

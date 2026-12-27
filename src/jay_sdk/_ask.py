@@ -99,7 +99,7 @@ class Waited:
         left = deadline - began
         wait = math.ceil(max(0.0, min(LONG_WAIT, left)))
         if left <= 0:  # asked again after `NotReady`: at the same pace as before
-            cut.done.wait(max(0.0, self._looked + PACE - began))
+            cut.wait(max(0.0, self._looked + PACE - began))
             self._looked = _now()
         try:
             body = _asked(
@@ -115,7 +115,7 @@ class Waited:
             if no.code == "too_many_requests":
                 if left > 0:
                     pause = min(max(PACE, no.retry_after or 0), LOOK_AGAIN)
-                    cut.done.wait(max(0.0, min(pause, deadline - _now())))
+                    cut.wait(max(0.0, min(pause, deadline - _now())))
                     return True
             elif not _query._gone(no) or _now() < deadline:
                 raise
@@ -128,7 +128,7 @@ class Waited:
                 return True
             if left > 0:
                 if not new and _now() - began < PACE:
-                    cut.done.wait(max(0.0, min(PACE, deadline - _now())))
+                    cut.wait(max(0.0, min(PACE, deadline - _now())))
                 return True
         return False
 

@@ -116,13 +116,13 @@ def test_short_busy_waits_over_many_pages_end_at_the_bound(
 ) -> None:
     waits: list[float] = []
 
-    def unslept(timeout: float | None = None) -> bool:
-        waits.append(timeout or 0)
+    def unslept(seconds: float) -> bool:
+        waits.append(seconds)
         return False
 
     def cut() -> _reading.Cut:
         made = _reading.Cut()
-        monkeypatch.setattr(made.done, "wait", unslept)
+        monkeypatch.setattr(made, "wait", unslept)
         return made
 
     monkeypatch.setattr(_query, "Cut", cut)

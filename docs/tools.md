@@ -187,7 +187,10 @@ TimeoutStopSec=90
 
 In a container, start Python directly (`CMD ["python", "tools.py"]`, no shell in front, so the signal reaches it),
 keep `JAY_STATE_DIR` on a volume, and stop it with `docker stop -t 90` (Compose: `stop_grace_period: 90s`). The
-container and Windows have not been tried.
+container has not been tried.
+
+On Windows, stop it with Ctrl-C or `jay.stop()`: a process that is ended from outside there does not finish its calls.
+The package's tests run on Windows; serving as a Windows service has not been tried.
 
 ## What Jay keeps, and who sees it
 

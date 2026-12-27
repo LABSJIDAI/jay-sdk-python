@@ -237,7 +237,7 @@ def _send(
             over = pace <= 0 or spent + pace > RETRY_FOR or _now() + pace >= end
             # a `Retry-After` past all the tries is no restart: it is said at once
             gone = _gone(no) and (no.retry_after or 0) <= RETRY_FOR
-            if not (gone or turn) or over or cut.done.wait(pace):
+            if not (gone or turn) or over or cut.wait(pace):
                 no.resent = resent
                 raise
             resent = resent or gone

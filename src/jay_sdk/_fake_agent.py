@@ -43,10 +43,7 @@ ROUNDS = 3  # times a result is sent back, as Jay does
 JUDGED_CHARS = 64_000  # of a result and what people said: a longer one is not read, as in Jay
 MAX_SAID = 2000  # characters of a line said to a task, and lines of one task
 MOST_SAID = 20
-YES, NO = (
-    "\u00c7al\u0131\u015ft\u0131r",
-    "\u00c7al\u0131\u015ft\u0131rma",
-)  # Jay's own two choices before an `ask_first` call
+YES, NO = "Run it", "Do not run it"  # Jay's own two choices before an `ask_first` call
 
 
 def _no(code: str, status: int) -> Refused:

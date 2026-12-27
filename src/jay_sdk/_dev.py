@@ -89,7 +89,7 @@ def _broken(paths: list[Path]) -> str | None:
 def _stop(child: subprocess.Popen[bytes] | None) -> None:
     if child is None or child.poll() is not None:
         return
-    child.terminate()  # `serve` finishes its calls and leaves
+    child.terminate()  # `serve` finishes its calls and leaves; on Windows it ends at once
     try:
         try:
             child.wait(STOP_SAY)

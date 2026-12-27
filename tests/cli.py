@@ -17,10 +17,17 @@ from issuer import Issuer, back, browser
 
 from jay_sdk import _keys
 
-# the child hears Ctrl-C whatever its parent does with it
+if sys.platform == "win32":
+    _APART, _CTRL_C = subprocess.CREATE_NEW_PROCESS_GROUP, signal.CTRL_BREAK_EVENT
+else:
+    _APART, _CTRL_C = 0, signal.SIGINT
+
+# the child hears Ctrl-C whatever its parent does with it; on Windows one process is sent
+# Ctrl-Break alone, which is made the same here
 _MAIN = (
     "import signal, sys\n"
-    "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
+    "heard = signal.SIGBREAK if sys.platform == 'win32' else signal.SIGINT\n"
+    "signal.signal(heard, signal.default_int_handler)\n"
     "from jay_sdk._cli import main\n"
     "sys.exit(main())\n"
 )
@@ -70,6 +77,7 @@ def start(*args: str, before: str = "", **env: str) -> "subprocess.Popen[str]":
         stderr=subprocess.PIPE,
         text=True,
         env={**os.environ, **env},
+        creationflags=_APART,
     )
 
 
@@ -81,6 +89,6 @@ def until(true: Callable[[], object]) -> None:
 
 
 def interrupt(process: "subprocess.Popen[str]") -> tuple[int, str]:
-    process.send_signal(signal.SIGINT)
+    process.send_signal(_CTRL_C)
     out, err = process.communicate(timeout=20)
     return process.returncode, out + err

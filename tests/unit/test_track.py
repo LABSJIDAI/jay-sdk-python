@@ -729,7 +729,8 @@ def test_why_there_was_no_answer(
     stub: Stub, caplog: pytest.LogCaptureFixture, address: str, why: str
 ) -> None:
     address = address.replace("{stub}", stub.url.rsplit(":", 1)[1])
-    with Jay(report_key=KEY, base_url=address).track(PROGRAM):
+    # Windows asks a closed port three times, for two seconds
+    with Jay(report_key=KEY, base_url=address, timeout=10).track(PROGRAM):
         pass
     assert "no_answer" in warnings(caplog)[0] and why in warnings(caplog)[0]
 

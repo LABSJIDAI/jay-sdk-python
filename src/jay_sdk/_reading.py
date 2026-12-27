@@ -6,6 +6,7 @@ import math
 import os
 import re
 import threading
+import time
 from collections.abc import Sequence
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any, cast
@@ -27,6 +28,9 @@ NO_TRACK_KEY = (
 # When the call that `serve` is running is over, by `time.monotonic`: no wait of the package
 # inside it goes past that. An `asyncio` thread of its has it too; a thread of the program's not.
 UNTIL: ContextVar[float] = ContextVar("jay_sdk_until", default=math.inf)
+
+
+SHORT = 0.1  # a wait of this many seconds at a time: Windows hears no Ctrl-C in a longer one
 
 
 class Unshown(str):
@@ -62,6 +66,14 @@ class Cut:
             self.done.set()
             if self._line is not None:
                 self._line.cut()
+
+    def wait(self, seconds: float) -> bool:
+        """Waits `seconds`, or until it is cut: True."""
+        end = time.monotonic() + seconds
+        while not self.done.wait(min(max(end - time.monotonic(), 0), SHORT)):
+            if time.monotonic() >= end:
+                return False
+        return True
 
 
 class Reading:

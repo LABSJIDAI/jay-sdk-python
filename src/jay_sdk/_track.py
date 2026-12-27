@@ -19,9 +19,10 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote
 
 from ._errors import JayError, Stopped
+from ._reading import SHORT
 
 if TYPE_CHECKING:
-    from ._client import Answer, Jay
+    from ._client import Answer, Jay, _Line
     from ._disk import Disk
 
 _T = TypeVar("_T")
@@ -58,8 +59,8 @@ def _say(level: int, message: str, *args: object) -> None:
         _log.log(level, message, *args)
 
 
-def wait_for(thread: threading.Thread, seconds: float) -> None:
-    """`thread.join`, in the program's own thread.
+def wait_for(thread: threading.Thread, seconds: float, line: _Line | None = None) -> None:
+    """`thread.join`, in the program's own thread, or until `line` is cut.
 
     What comes out of the wait was raised by the program (a signal handler of its own, such as
     a time limit), never by us: our errors stay in our threads. It is marked, so that no catch
@@ -67,8 +68,15 @@ def wait_for(thread: threading.Thread, seconds: float) -> None:
     """
     # shortcut: the moments between the waits are still inside those catches, and a limit that
     # lands there is taken for a bug of ours; widen this if it is ever seen.
+    end = time.monotonic() + seconds
     try:
-        thread.join(seconds)
+        # In short waits: Windows neither hears Ctrl-C in a long one, nor wakes the thread that
+        # reads from a line that was cut. That thread ends at the line's own time.
+        while thread.is_alive() and (left := end - time.monotonic()) > 0:
+            thread.join(min(left, SHORT))
+            if line is not None and line.late:
+                thread.join(SHORT)
+                return
     except BaseException as theirs:
         theirs.__dict__["jay_theirs"] = True
         raise

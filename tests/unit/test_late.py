@@ -20,6 +20,7 @@ from server import KEY, Call, Reply, Stub, good
 
 from jay_sdk import Jay, _client
 from jay_sdk._disk import Disk
+from jay_sdk._reading import Cut
 
 PROGRAM = "finance__night-invoices"
 MISBEHAVING = Path(__file__).parents[1] / "misbehaving.py"
@@ -156,6 +157,25 @@ def test_a_connection_made_after_the_wait_carries_nothing(
             assert not thread.is_alive()
     time.sleep(0.2)
     assert stub.calls == []
+
+
+def test_a_cut_ends_the_wait_though_the_thread_is_still_there(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """As on Windows, where a cut line does not wake whoever reads from it."""
+    release = threading.Event()
+
+    def stuck(*args: object) -> None:
+        release.wait(20)
+
+    monkeypatch.setattr(_client, "_exchange", stuck)
+    cut = Cut()
+    threading.Timer(0.2, cut.cut).start()
+    before = time.monotonic()
+    how: Any = {"method": "GET", "body": None, "headers": {}, "bearer": None, "direct": True}
+    answer = _client.call(stub.url, wait=20, secrets=(), cut=cut, **how)
+    assert time.monotonic() - before < 5 and answer.status == 0
+    release.set()
 
 
 def test_a_report_that_cannot_be_written_as_json_is_an_answer_not_an_error(stub: Stub) -> None:

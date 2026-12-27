@@ -295,7 +295,7 @@ def call(
     thread = threading.Thread(target=_exchange, args=args, name="jay-sdk", daemon=True)
     try:
         thread.start()
-        wait_for(thread, wait)
+        wait_for(thread, wait, line)
     finally:  # late, or the program's own Ctrl-C or alarm: nothing of the call is left
         answer = answers[0] if answers else None
         if answer is None:

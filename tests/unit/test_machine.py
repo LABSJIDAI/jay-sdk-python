@@ -98,7 +98,8 @@ def test_enroll_writes_the_key_before_it_calls(
     pairing = _keys.read(tmp_path / "state", roof.stub.url, "box.local")
     assert pairing is not None and (machine, kind) == (None, "server")
     assert _keys.public(pairing) == public
-    assert stat.S_IMODE(key_files(tmp_path)[0].stat().st_mode) == 0o600
+    if sys.platform != "win32":
+        assert stat.S_IMODE(key_files(tmp_path)[0].stat().st_mode) == 0o600
 
 
 @pytest.mark.parametrize("environment", ["test", "live"])

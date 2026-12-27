@@ -14,7 +14,7 @@ from ._agent import Agent
 from ._call import LET_IN_LATER
 from ._declare import served
 from ._errors import JayError
-from ._reading import Cut
+from ._reading import SHORT, Cut
 from ._serve import SEND_WAIT, _Server
 from ._track import _say
 
@@ -150,7 +150,8 @@ def host(jay: Jay, agent: Agent[Any]) -> Hosted | None:
             if not leaving:
                 one.followed += 1
                 break
-        one.thread.join()  # it finishes what runs; no lock is held meanwhile
+        while one.thread.is_alive():  # it finishes what runs; no lock is held meanwhile
+            one.thread.join(SHORT)
     hosted = Hosted(session, one)
     try:
         with one.lock:  # calls to Jay: the table's lock is not held over them

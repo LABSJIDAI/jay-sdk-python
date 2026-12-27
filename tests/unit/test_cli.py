@@ -63,9 +63,14 @@ def test_ctrl_c_at_each_wait_ends_with_130_and_no_traceback(
     roof: Roof, tmp_path: Path, point: str
 ) -> None:
     opened = tmp_path / "address"
-    script = tmp_path / "browser.sh"
-    script.write_text(f'printf %s "$1" > {opened}.new && mv {opened}.new {opened}\n')
-    env = {"BROWSER": f"sh {script} %s"}
+    script = tmp_path / "browser.py"
+    script.write_text(
+        "import pathlib, sys\n"
+        f"new = pathlib.Path({str(opened)!r} + '.new')\n"
+        "new.write_text(sys.argv[1])\n"
+        f"new.replace({str(opened)!r})\n"
+    )
+    env = {"BROWSER": f"{Path(sys.executable).as_posix()} {script.as_posix()} %s"}
     enrolls = point in ("enroll", "code")
     args = ["machine", "enroll"] if enrolls else ["login"]
     if point == "codes":
@@ -150,9 +155,10 @@ def test_nothing_secret_is_in_any_output_file_or_process_list(
         process.stdin.write(code + "\n")
         process.stdin.flush()
         until(lambda: sum(c.kind.endswith("enroll") for c in roof.stub.calls) == 3)
-        said += subprocess.run(
-            ["ps", "-ww", "-o", "args=", "-p", str(process.pid)], capture_output=True, text=True
-        ).stdout
+        if sys.platform != "win32":
+            said += subprocess.run(
+                ["ps", "-ww", "-o", "args=", "-p", str(process.pid)], capture_output=True, text=True
+            ).stdout
         said += interrupt(process)[1]
     finally:
         process.kill()

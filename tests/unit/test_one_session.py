@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import signal
+import sys
 import threading
 import time
 
@@ -100,6 +101,7 @@ def test_a_second_serve_with_the_pairing_is_refused_and_one_after_the_other_is_n
         assert jay_side.ended(jay_side.queue("open_orders"))["result"] == 1
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="signals of another kind")
 def test_an_asyncio_serve_puts_the_programs_sigterm_handler_back(jay_side: Serving) -> None:
     def theirs(signum: int, frame: object) -> None:
         pass

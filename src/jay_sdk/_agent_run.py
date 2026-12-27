@@ -307,7 +307,7 @@ class AgentRun(Waited):
                 if _for_now(no):
                     left = until - _now()
                     if left > 0:
-                        if cut.done.wait(min(no.retry_after or 0, left, _ask.LOOK_AGAIN)):
+                        if cut.wait(min(no.retry_after or 0, left, _ask.LOOK_AGAIN)):
                             raise
                         continue
                 elif not (_query._gone(no) and _now() >= until):

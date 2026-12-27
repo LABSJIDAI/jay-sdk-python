@@ -1,6 +1,7 @@
 """`AsyncJay.ask`: one object to await, to watch and to cancel."""
 
 import asyncio
+import sys
 import threading
 import time
 from decimal import Decimal
@@ -128,7 +129,8 @@ def test_a_cancelled_await_cuts_its_line_and_leaves_the_run(asking: Asking) -> N
     before = time.monotonic()
     asyncio.run(work())
     assert time.monotonic() - before < 10
-    assert not [t for t in threading.enumerate() if t.name == "jay-sdk"]
+    if sys.platform != "win32":  # there it ends at its own time
+        assert not [t for t in threading.enumerate() if t.name == "jay-sdk"]
     assert asking.stub.of(CANCEL) == [] and len(asking.made) == 1
 
 

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import os
 import re
 import sys
@@ -104,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
             return _run(_parser().parse_args(argv))
         finally:
             if sys.stdout is not None:
-                sys.stdout.flush()  # here, where a reader that has gone can still be heard
+                _flush()  # here, where a reader that has gone can still be heard
     except BrokenPipeError:  # `| head`: whoever read has what they wanted
         # or Python says it again when it flushes at its end
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
@@ -124,6 +125,15 @@ def main(argv: list[str] | None = None) -> int:
         return _end(2, str(wrong))
     except OSError as failure:
         return _end(2, f"it could not be done ({type(failure).__name__})")
+
+
+def _flush() -> None:
+    try:
+        sys.stdout.flush()
+    except OSError as failure:
+        if sys.platform == "win32" and failure.errno == errno.EINVAL:  # its word for the same
+            raise BrokenPipeError from None
+        raise
 
 
 def _end(status: int, said: str) -> int:
