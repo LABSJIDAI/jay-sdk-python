@@ -17,7 +17,7 @@ from collections.abc import Callable, Sequence
 from contextlib import suppress
 from contextvars import ContextVar
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from functools import partial
 from pathlib import Path
 from typing import Any, Generic, TypeVar, overload
@@ -46,6 +46,7 @@ MODELS, EFFORTS = ("fast", "standard", "strong"), ("low", "medium", "high")
 _PLAIN = {one.name for one in vars(abilities).values() if isinstance(one, Ability)}
 MOST = {"steps": 200, "hours": 8, "usd": 20, "questions": 10, "wait_days": 30}
 LEAST_USD = Decimal("0.01")  # of the others the least is 1
+_PLACES = Decimal("0.0001")  # of a sum, as Jay keeps it
 
 # set while `serve` runs a check of a `live` task
 LIVE: ContextVar[bool] = ContextVar("jay_sdk_live", default=False)
@@ -251,6 +252,8 @@ class Agent(Hooked, Generic[_O]):
             raise self._no("output_schema", "too_large", f"over {MAX_OUTPUT_SCHEMA} bytes")
 
         limits = limits or Limits()
+        # never upward; a third of a dollar whole has more digits than Jay takes
+        usd = Decimal(limits.usd).quantize(_PLACES, ROUND_DOWN).normalize()
         self._definition: dict[str, Any] = {
             "slug": slug,
             "description": words,
@@ -260,7 +263,7 @@ class Agent(Hooked, Generic[_O]):
             "ask_first": list(dict.fromkeys(one.name for one in ask_first)),
             "output_schema": schema,
             "kinds": list(dict.fromkeys(kinds)),
-            "limits": {**vars(limits), "usd": f"{Decimal(limits.usd):f}"},
+            "limits": {**vars(limits), "usd": f"{usd:f}"},
             **({"title": title} if title is not None else {}),  # no part of the version
         }
         if model not in MODELS:

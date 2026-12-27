@@ -75,6 +75,12 @@ def test_a_sum_leaves_as_decimal_text(usd: Any) -> None:
     assert made_agent(limits=Limits(usd=usd)).definition()["limits"]["usd"] == "3"
 
 
+def test_a_share_of_a_sum_leaves_as_jay_keeps_it() -> None:
+    """A third of a dollar has 28 digits, which Jay takes for no sum: four places, never upward."""
+    for usd, sent in ((Decimal(1) / 3, "0.3333"), (Decimal(2) / 3, "0.6666"), ("0.50", "0.5")):
+        assert made_agent(limits=Limits(usd=usd)).definition()["limits"]["usd"] == sent
+
+
 @pytest.mark.parametrize(
     "said, code, most",
     [
