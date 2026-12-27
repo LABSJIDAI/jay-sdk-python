@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "jay-sdk"
 dynamic = ["version"]
-description = "Read your company's data through Jay, and tell Jay when a run of your program starts and ends."
+description = "Build agents on your company's Jay with your own functions; read its data, ask it questions and report your programs' runs."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
