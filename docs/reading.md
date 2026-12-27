@@ -119,7 +119,7 @@ line in the crontab of the user that ran `jay machine enroll`:
 ```sh
 JAY_REPORT_KEY=...                # only if the program reports its runs
 JAY_STATE_DIR=/srv/late/state     # the one you enrolled with; no line if you set none
-TZ=Europe/Istanbul                # whose "yesterday": `date.today()` is the machine's
+TZ=America/New_York               # whose "yesterday": `date.today()` is the machine's
 ```
 
 ```cron

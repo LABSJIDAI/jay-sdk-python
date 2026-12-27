@@ -235,7 +235,7 @@ Jay, written from Jay's side and copied here. The package's tests hold it to the
 
 Not Python? [The HTTP calls](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/http.md), with curl, PowerShell and C#; templates for
 [n8n](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/examples/track_n8n/README.md) and [Power Automate](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/examples/track_power_automate/README.md).
-A small program: [late orders](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/examples/late_orders/README.md). Türkçe: [Başlangıç](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/baslangic.md).
+A small program: [late orders](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/examples/late_orders/README.md).
 
 ## Access
 
@@ -266,7 +266,6 @@ a one-use code, and a program that only reports its runs carries a report key ma
 | [Laptops and servers](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/pairing.md) | Signing in, pairing a server, the keys, `jay doctor` |
 | [How it behaves](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/behaviour.md) | While Jay is away, what Jay sees, testing with no Jay |
 | [The HTTP calls](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/http.md) | For a program that is not Python |
-| [Başlangıç](https://github.com/LABSJIDAI/jay-sdk-python/blob/main/docs/baslangic.md) | Türkçe |
 
 ## Licence
 

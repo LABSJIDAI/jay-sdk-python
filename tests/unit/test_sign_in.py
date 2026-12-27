@@ -5,6 +5,7 @@ import logging
 import re
 import signal
 import socket
+import sys
 import time
 import traceback
 import webbrowser
@@ -70,7 +71,7 @@ def test_what_is_not_the_answer_gets_404_and_the_wait_goes_on(issuer: Issuer) ->
         for query in (
             urlencode({"state": "x" * 43, "code": "other"}),
             urlencode({"state": "x" * 43, "error": "access_denied"}),
-            urlencode({"state": "ş", "code": "other"}),
+            urlencode({"state": "é", "code": "other"}),
             urlencode({"code": code}),
             urlencode({"state": state}),
             f"{right}&code=again",
@@ -195,6 +196,8 @@ def test_nobody_comes_back(issuer: Issuer) -> None:
 
 @pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="no alarm here")
 def test_ctrl_c_during_the_wait_closes_the_listener(issuer: Issuer) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     seen: list[str] = []
 
     def interrupt(*_: object) -> None:

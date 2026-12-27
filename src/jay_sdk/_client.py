@@ -314,7 +314,7 @@ def _exchange(
 ) -> None:
     # A write to a connection that was cut off raises SIGPIPE, which ends a process that
     # has restored its default. Blocked for this thread alone, it is an error like any other.
-    if hasattr(signal, "pthread_sigmask"):
+    if sys.platform != "win32":
         signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGPIPE})
     deadline = time.monotonic() + wait
     try:

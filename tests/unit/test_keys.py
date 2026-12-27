@@ -85,7 +85,7 @@ def test_each_pairing_has_a_key_of_its_own_and_hides_it(base: Path) -> None:
     assert len(unb64(_keys.public(one))) == 32 and "=" not in _keys.public(one)
 
 
-@pytest.mark.parametrize("name", ["", "../x", "a/b", "a\\b", ".x", " x", "a" * 65, "a\n", "ş"])
+@pytest.mark.parametrize("name", ["", "../x", "a/b", "a\\b", ".x", " x", "a" * 65, "a\n", "é"])
 def test_a_name_is_never_a_path(base: Path, name: str) -> None:
     uses: tuple[Callable[[], object], ...] = (
         lambda: _keys.new(name, "server", ADDRESS),
@@ -131,6 +131,8 @@ def test_what_is_open_to_others_is_refused(base: Path, up: int, mode: int, right
 def test_what_is_another_users_is_refused(
     base: Path, monkeypatch: pytest.MonkeyPatch, up: int, right: str
 ) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     paired(base)
     theirs = [file_of(base), *file_of(base).parents][up]
     real = os.lstat

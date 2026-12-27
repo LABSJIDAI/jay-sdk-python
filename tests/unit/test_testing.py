@@ -70,9 +70,9 @@ def test_how_the_work_left_is_the_outcome(raised: BaseException, outcome: str) -
 def test_the_rules_of_note_and_cost_are_the_same() -> None:
     jay = FakeJay()
     with jay.track(PROGRAM) as run:
-        run.note("\x00" * 5 + "ş" * 300)
+        run.note("\x00" * 5 + "é" * 300)
         run.cost(usd=-1)  # left out, as by `Jay`
-    assert jay.runs[0] == FakeRun(PROGRAM, "succeeded", "ş" * 200, None)
+    assert jay.runs[0] == FakeRun(PROGRAM, "succeeded", "é" * 200, None)
 
 
 def test_a_stopped_program_does_not_run() -> None:
@@ -239,7 +239,7 @@ def _blocks(page: str) -> list[str]:
     return re.findall(r"^```python\n(.*?)^```$", text, re.M | re.S)
 
 
-@pytest.mark.parametrize("page", ["README.md", "docs/baslangic.md", "docs/reading.md"])
+@pytest.mark.parametrize("page", ["README.md", "docs/reading.md"])
 def test_the_pages_programs_run_as_they_stand(
     page: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

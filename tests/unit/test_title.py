@@ -24,7 +24,7 @@ def _made(title: Any = None) -> Tool[..., Any]:
 
 
 def test_a_title_is_sent_when_given_and_only_then() -> None:
-    assert _made(" Hat durumu ").definition()["title"] == "Hat durumu"
+    assert _made(" Line state ").definition()["title"] == "Line state"
     assert "title" not in _made().definition()
     assert len(_made("x" * 80).definition()["title"]) == 80
 
@@ -58,7 +58,7 @@ def test_a_changed_title_is_no_newversion() -> None:
 
         return Agent("planner", description="P.", instructions="P.", output=Plan, tools=[function])
 
-    one, other = agent(_made("Hat durumu")), agent(_made("Line status"))
+    one, other = agent(_made("Line state")), agent(_made("Line status"))
     assert one.definition() != other.definition()  # it is sent
     assert version(one) == version(other)
     assert _dev_key("1", one, "Plan", 0) == _dev_key("1", other, "Plan", 0)
@@ -77,8 +77,8 @@ def test_serving_says_the_name_people_read(caplog: pytest.LogCaptureFixture) -> 
         """Stops."""
         return 1
 
-    FakeJay().serve(tools=[_made("Hat durumu"), open_orders, stops])
-    said = "jay: serving Hat durumu (line_status), open orders (open_orders), stops"
+    FakeJay().serve(tools=[_made("Line state"), open_orders, stops])
+    said = "jay: serving Line state (line_status), open orders (open_orders), stops"
     assert said in caplog.messages
 
 
@@ -98,8 +98,8 @@ def test_an_agents_title_is_sent_and_is_no_newversion() -> None:
     def agent(**more: Any) -> Agent[Any]:
         return Agent("planner", description="P.", instructions="P.", output=Plan, **more)
 
-    named, plain = agent(title=" Bak\u0131m plan\u0131 "), agent()
-    assert named.definition()["title"] == "Bak\u0131m plan\u0131"
+    named, plain = agent(title=" Maintenance plan "), agent()
+    assert named.definition()["title"] == "Maintenance plan"
     assert "title" not in plain.definition()
     assert version(named) == version(plain)
     assert _dev_key("1", named, "t", 0) == _dev_key("1", plain, "t", 0)

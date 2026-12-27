@@ -35,7 +35,7 @@ def test_instructions_are_found_beside_the_file_that_makes_the_agent(tmp_path: P
     folder, elsewhere = tmp_path / "agent", tmp_path / "elsewhere"
     folder.mkdir()
     elsewhere.mkdir()
-    (folder / "instructions.md").write_text("Önce stok.", "utf-8")
+    (folder / "instructions.md").write_text("Café stock first.", "utf-8")
     (elsewhere / "instructions.md").write_text("the wrong one", "utf-8")
     (folder / "agent.py").write_text(FROM_ELSEWHERE, "utf-8")
     said = subprocess.run(
@@ -45,7 +45,7 @@ def test_instructions_are_found_beside_the_file_that_makes_the_agent(tmp_path: P
         encoding="utf-8",
         check=True,
     )
-    assert said.stdout.split("\n")[:2] == ["Önce stok."] * 2
+    assert said.stdout.split("\n")[:2] == ["Café stock first."] * 2
 
 
 @pytest.mark.parametrize(

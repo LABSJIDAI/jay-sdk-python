@@ -593,7 +593,7 @@ def test_the_eleventh_skill_is_refused(tmp_path: Path) -> None:
 
 def test_lengths_are_measured_as_jay_measures_them(tmp_path: Path) -> None:
     def apart(count: int) -> str:
-        return "s\u0327" * count  # `ş` written as two code points
+        return "e\u0301" * count  # `é` written as two code points
 
     _skill(tmp_path, "day", f"---\nname: day\ndescription: {apart(400)}\n---\n{apart(11000)}\n")
     agent = Agent(

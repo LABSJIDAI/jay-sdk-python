@@ -352,7 +352,7 @@ def test_the_key_is_in_no_text(stub: Stub, caplog: pytest.LogCaptureFixture) -> 
     assert "jrp_" not in "".join(texts)
 
 
-@pytest.mark.parametrize("key", [KEY + "\nX-Other: 1", "jrp_ a", "jrp_ş"])
+@pytest.mark.parametrize("key", [KEY + "\nX-Other: 1", "jrp_ a", "jrp_é"])
 def test_a_key_that_cannot_be_a_header(key: str) -> None:
     with pytest.raises(ValueError, match="JAY_REPORT_KEY") as caught:
         Jay(report_key=key, base_url="https://jay.invalid")
@@ -574,7 +574,7 @@ def test_a_total_over_what_jay_takes_keeps_the_report(
     [
         ("a\nb\tc", "a b c"),
         ("a\x00b\x1bc\u200bd\udcffe", "abcde"),
-        ("ş" * 300, "ş" * 200),
+        ("é" * 300, "é" * 200),
         ("\x00" * 5 + "😀" * 250, "😀" * 200),
     ],
 )
@@ -643,6 +643,8 @@ def test_a_bug_of_ours_never_reaches_the_work(
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="no fork here")
 @pytest.mark.filterwarnings("ignore::DeprecationWarning")
 def test_a_forked_child_does_not_end_the_run(stub: Stub) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     with make(stub).track(PROGRAM):
         child = os.fork()
         if child:

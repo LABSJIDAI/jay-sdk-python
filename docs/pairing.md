@@ -78,11 +78,10 @@ pairing's name, its last day and the key's fingerprint. **Every server waits unt
 fingerprint is typed in Jay**, a `test` one too: for `live` by an owner of the company, for
 `test` by whoever of the company may make its code. Somebody from an outside firm sends the
 fingerprint to the company, and one of these types it; it is not a secret. It is typed on the
-project's page under "The company’s tools" ("Şirketin araçları"), at the server that shows
-"Waiting for approval" ("Onay bekliyor"), in the field "The four groups on the server’s screen"
-("Sunucunun ekranındaki dört grup"). Three wrong tries close the
-server. A server's pairing lasts a year, and closes after 90 days without a call. If Jay's
-fingerprint differs from the server's own, the new key is removed and the command ends with 1.
+project's page under "The company’s tools", at the server that shows "Waiting for approval", in
+the field "The four groups on the server’s screen". Three wrong tries close the server. A
+server's pairing lasts a year, and closes after 90 days without a call. If Jay's fingerprint
+differs from the server's own, the new key is removed and the command ends with 1.
 If no answer arrives, run the command again with the same code.
 A name given with `jay machine code --name` is the one Jay shows, and `jay doctor` shows it
 beside the pairing's name here, which `JAY_MACHINE` takes.
@@ -113,10 +112,10 @@ goes at a later write there, an hour or more after.
 
 ## Take a pairing off a machine
 
-1. **Close the machine in Jay** (the project's page under "The company’s tools", "Şirketin
-   araçları"; for your laptop, or ask whoever manages the company). That is what counts: from
-   then on its key gets nothing, wherever a copy of it lies. A lost or stolen machine needs this
-   and nothing else from you.
+1. **Close the machine in Jay** (the project's page under "The company’s tools"; for your
+   laptop, or ask whoever manages the company). That is what counts: from then on its key gets
+   nothing, wherever a copy of it lies. A lost or stolen machine needs this and nothing else
+   from you.
 2. To take the key off the machine too, delete the folder `machines` in the state folder:
    `~/.local/state/jay/machines` on Linux and macOS, `%LOCALAPPDATA%\Jay\machines` on Windows,
    or `$JAY_STATE_DIR/machines`. It holds every pairing of that user; to drop one, delete the

@@ -132,7 +132,7 @@ GOOD: dict[str, Callable[[], Agent[Any]]] = {
     "the maintenance planner": _planner,
     "no function, no check, approved queries alone": _reader,
     "asks before a call": lambda: _planner(ask_first=[capacity]),
-    "the name people read": lambda: _planner(title="Bak\u0131m plan\u0131"),
+    "the name people read": lambda: _planner(title="Maintenance plan"),
 }
 
 
@@ -195,7 +195,7 @@ REFUSED: dict[str, Callable[[], object]] = {
     "two functions of one name": _twice,
     "an ability Jay does not have": lambda: Agent(**_said(tools=[Ability("web")])),
     "a person's name in place of a role": lambda: Agent(
-        **_said(tools=[ask_person("role:Ayşe Demir")])
+        **_said(tools=[ask_person("role:Mary Smith")])
     ),
     "asks first for a function it does not have": lambda: Agent(**_said(ask_first=[stops])),
     "more steps than a version may say": lambda: Agent(**_said(limits=Limits(steps=201))),

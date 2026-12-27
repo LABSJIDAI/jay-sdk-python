@@ -211,6 +211,9 @@ class _Interrupted(BaseException):
 
 @pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="no alarm here")
 def test_an_exception_during_the_wait_still_cuts_the_call() -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
+
     def alarm(*_: object) -> None:
         raise _Interrupted
 
@@ -232,7 +235,7 @@ def test_an_exception_during_the_wait_still_cuts_the_call() -> None:
         signal.signal(signal.SIGALRM, before)
 
 
-# XNU signals the whole process, not the writing thread; no macOS runs these tests.
+# XNU signals the whole process, not the writing thread.
 def test_on_macos_the_socket_itself_is_told_to_raise_no_signal(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -257,6 +260,8 @@ class _Limit(Exception):
 @contextmanager
 def _own_limit() -> Iterator[list[BaseException]]:
     """What the alarm raised, once it has rung. `signal.setitimer` sets it."""
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     rang: list[BaseException] = []
 
     def alarm(*_: object) -> None:
@@ -282,6 +287,8 @@ alarms = pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="no alarm her
 def test_a_time_limit_while_entering_reaches_the_program(
     stub: Stub, caplog: pytest.LogCaptureFixture
 ) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     stub.reply = lambda call: Reply(silent=True)
     jay = Jay(report_key=KEY, base_url=stub.url, timeout=30)
     with _own_limit() as rang, pytest.raises(_Limit) as caught:
@@ -297,6 +304,8 @@ def test_a_time_limit_while_entering_reaches_the_program(
 def test_a_time_limit_while_leaving_reaches_the_program(
     stub: Stub, caplog: pytest.LogCaptureFixture, failed: bool
 ) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     stub.reply = _silent_at_the_end
     jay = Jay(report_key=KEY, base_url=stub.url, timeout=30)
     own = KeyError("the work's")
@@ -313,6 +322,8 @@ def test_a_time_limit_while_leaving_reaches_the_program(
 def test_a_time_limit_while_waiting_for_the_disk_reaches_the_program(
     stub: Stub, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     release = threading.Event()
     monkeypatch.setattr(Disk, "_there", lambda self, make: release.wait(30))
     jay = Jay(report_key=KEY, base_url=stub.url)

@@ -72,7 +72,7 @@ def capacity(orders: Rows, line: str) -> Capacity:
     raise NotImplementedError
 
 
-titled = tool(effect="read", returns=(), name="line_status", title="Hat durumu")(
+titled = tool(effect="read", returns=(), name="line_status", title="Line status")(
     line_status.around(lambda f: f)
 )
 MADE: list[Any] = [line_status, quote, stops, capacity, titled]

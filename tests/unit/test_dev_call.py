@@ -80,7 +80,7 @@ def test_dev_starts_again_when_a_file_changes_and_waits_when_it_does_not_parse(
 
 
 def _answer(**more: object) -> dict[str, object]:
-    said = {"digest": "a" * 64, "outcome": "done", "result": {"state": "çöğ\x9b"},
+    said = {"digest": "a" * 64, "outcome": "done", "result": {"state": "café\x9b"},
             "error": None, "milliseconds": 12}  # fmt: skip
     return {**said, **more}
 
@@ -91,7 +91,7 @@ def test_call_shows_what_the_tool_gave(
     jay_side.answer = _answer()
     assert main(["call", "line_status", '{"line": "3"}']) == 0
     out, err = capsys.readouterr()
-    assert json.loads(out) == {"state": "çöğ\x9b"} and "\x9b" not in out and "ç" in out
+    assert json.loads(out) == {"state": "café\x9b"} and "\x9b" not in out and "é" in out
     assert "12 ms" in err
     assert jay_side.tried == [("line_status", {"line": "3"})]
     assert len(jay_side.left) == 1

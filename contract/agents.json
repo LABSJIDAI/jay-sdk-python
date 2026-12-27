@@ -47,7 +47,7 @@
     "Instructions are not looked through for orders: they are orders, and the owner reads them. A description is, everywhere.",
     "`instructions over 32 KB` stands here in short; both suites make the long one themselves.",
     "The three marks stand in an agent's `output_schema` alone; a tool's own shapes do not carry them.",
-    "`title`, which may be left out, is the name people read in Jay (without it: `slug`, its hyphens as spaces). It is no part of the digest. The first declaration of a live server settles it; from then on the company changes it in Jay, and a later one changes nothing. It never refuses a declaration for being taken: then the agent's own name stands behind it, 'Bakım planı (maintenance-planner)'.",
+    "`title`, which may be left out, is the name people read in Jay (without it: `slug`, its hyphens as spaces). It is no part of the digest. The first declaration of a live server settles it; from then on the company changes it in Jay, and a later one changes nothing. It never refuses a declaration for being taken: then the agent's own name stands behind it, 'Maintenance plan (maintenance-planner)'.",
     "The digest is Jay's, over the whole of it but `title`; sets (kinds, abilities, ask_first, checks, functions) in a fixed order.",
     "A field Jay does not know is refused at every level, never dropped: what the owner approves is the whole of what was declared, and a newer package on an older Jay hears it.",
     "New with conversations: `model`, `effort`, `done_when`, `hooks`, `skills`, `conversations`. A field that says nothing (`\"\"`, `[]`, `false`) is left out of what the digest is over, so an agent that uses none of them keeps the digest it has. `model` `standard` is said as nothing.",
@@ -743,7 +743,7 @@
           "questions": 3,
           "wait_days": 7
         },
-        "title": "Bakım planı"
+        "title": "Maintenance plan"
       },
       "state": "draft"
     }
@@ -1685,7 +1685,7 @@
         "abilities": [
           {
             "name": "ask_person",
-            "role": "Ayşe Demir"
+            "role": "Mary Smith"
           }
         ],
         "ask_first": [],

@@ -170,10 +170,10 @@ def test_erase_goes_to_jay_and_the_second_time_it_is_unknown(door: Tasking) -> N
 def test_a_line_is_said_again_under_its_id_after_a_lost_answer(door: Tasking) -> None:
     run = Jay().agents.run("planner", "Plan")
     door.lose.add("said")
-    run.say("Bring Şişli's orders too \U0001f600")
+    run.say("Bring Zürich's orders too \U0001f600")
     first, second = [one.body for one in door.stub.of(SAID)]
     assert first == second and len(door.lines) == 1
-    run.say("Bring Şişli's orders too \U0001f600")
+    run.say("Bring Zürich's orders too \U0001f600")
     assert len(door.lines) == 2  # the same words again are another line
 
 
@@ -225,9 +225,9 @@ def test_a_report_is_saved_whole_and_replaces_what_was_there(door: Tasking, tmp_
     target = tmp_path / "out.pdf"
     target.write_bytes(b"old")
     assert report.save(target) == target and target.read_bytes() == door.pdf
-    report.save(str(target), format="docx", lang="tr")
+    report.save(str(target), format="docx", lang="en")
     first, second = [one.query for one in door.stub.of(FILE)]
-    assert first == {"format": "pdf"} and second == {"format": "docx", "lang": "tr"}
+    assert first == {"format": "pdf"} and second == {"format": "docx", "lang": "en"}
     assert os.listdir(tmp_path) == ["out.pdf"]
 
 
@@ -235,7 +235,7 @@ def test_a_report_is_saved_whole_and_replaces_what_was_there(door: Tasking, tmp_
     ("name", "saved"),
     [
         ("Week 1", "Week 1.pdf"),
-        ("Stok özeti.pdf", "Stok özeti.pdf"),
+        ("Café stock.pdf", "Café stock.pdf"),
         ("../../etc/passwd", "etcpasswd.pdf"),
         ("..\\..\\x", "x.pdf"),
         (".hidden", "hidden.pdf"),
@@ -243,7 +243,7 @@ def test_a_report_is_saved_whole_and_replaces_what_was_there(door: Tasking, tmp_
         ("lpt1.old", "_lpt1.old.pdf"),
         ('a<b>:"c|?*\n', "abc.pdf"),
         ("...", "report.pdf"),
-        ("ğ" * 300, "ğ" * 100 + ".pdf"),
+        ("é" * 300, "é" * 100 + ".pdf"),
     ],
 )
 def test_a_folder_takes_the_file_under_a_safe_name(

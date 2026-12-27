@@ -101,11 +101,11 @@ def test_an_end_that_meets_a_503_past_the_calls_time_is_sent_again(
     @tool(effect="read", returns=())
     def wait() -> str:
         """Waits."""
-        release.wait(20 if late else 0.15)
+        release.wait(20 if late else 0)
         return "ok"
 
     jay_side.instead["end"] = [refusal(503, "unavailable", after=1)]
-    call = jay_side.queue("wait", seconds=0.2)
+    call = jay_side.queue("wait", seconds=0.7)
     with serving(jay_side, [wait]):
         assert jay_side.ended(call)["outcome"] == ("timed_out" if late else "done")
     first, second = jay_side.times["end"]

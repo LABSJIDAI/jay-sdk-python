@@ -1,5 +1,5 @@
 {
-  "about": "A declaration is PUT /sdk/v1/tools {tools: [definition, ...]}: the server's whole set. Each good one is answered {name, digest, state}; one bad one refuses the whole with {code, message, field: 'tools[0].<field>'}. `returns`: marked kinds in the result, [] for none. Money is text of format decimal, never a float. What only a state can refuse is in Jay's own tests: `name_taken` by a program, `too_many_tools`, a shape over the limit (`too_large`). `title`, which may be left out, is the name people read in Jay (without it: `name`, its underscores as spaces). It is no part of the digest. The first declaration of a live server settles it; from then on the company changes it in Jay, and a later one changes nothing. It never refuses a declaration for being taken: then the tool's own name stands behind it, 'Hat durumu (line_status)'.",
+  "about": "A declaration is PUT /sdk/v1/tools {tools: [definition, ...]}: the server's whole set. Each good one is answered {name, digest, state}; one bad one refuses the whole with {code, message, field: 'tools[0].<field>'}. `returns`: marked kinds in the result, [] for none. Money is text of format decimal, never a float. What only a state can refuse is in Jay's own tests: `name_taken` by a program, `too_many_tools`, a shape over the limit (`too_large`). `title`, which may be left out, is the name people read in Jay (without it: `name`, its underscores as spaces). It is no part of the digest. The first declaration of a live server settles it; from then on the company changes it in Jay, and a later one changes nothing. It never refuses a declaration for being taken: then the tool's own name stands behind it, 'Line status (line_status)'.",
   "limits": {
     "tools_in_a_project": 20,
     "description_characters": 400,
@@ -235,7 +235,7 @@
     },
     {
       "case": "the name people read",
-      "python": "def line_status(line: str) -> LineStatus; @tool(title=\"Hat durumu\")",
+      "python": "def line_status(line: str) -> LineStatus; @tool(title=\"Line status\")",
       "definition": {
         "name": "line_status",
         "description": "Current state of a production line.",
@@ -277,7 +277,7 @@
         "seconds": 20,
         "at_once": 1,
         "rows": [],
-        "title": "Hat durumu"
+        "title": "Line status"
       },
       "state": "draft"
     }

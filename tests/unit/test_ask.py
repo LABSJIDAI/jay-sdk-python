@@ -184,7 +184,7 @@ def test_time_over_leaves_the_run_and_the_same_key_finds_it(asking: Asking) -> N
     assert len(asking.made) == 1
 
 
-@pytest.mark.parametrize("key", ["", "a b", "a/b", "ğ", "x" * 65, "a\n", 7])
+@pytest.mark.parametrize("key", ["", "a b", "a/b", "é", "x" * 65, "a\n", 7])
 def test_a_key_that_is_none_is_refused_before_the_call(asking: Asking, key: Any) -> None:
     with pytest.raises(JayError) as caught:
         Jay().ask(QUESTION, key=key)

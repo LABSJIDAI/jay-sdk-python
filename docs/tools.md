@@ -45,8 +45,7 @@ result that way. The rows of a `Rows` parameter it hands on as you write them: d
 4. For colleagues: pair a server with `--live` ([Pair a server](pairing.md#pair-a-server)) and run
    `python tools.py` there.
 5. The company's owner approves the tool in Jay ("The company’s tools", the tool's page,
-   "Approve"; in Turkish "Şirketin araçları", "Onayla") and says who may use it ("Who can use
-   it?", "Kimler kullanabilir?"; at first the owner and the admins).
+   "Approve") and says who may use it ("Who can use it?"; at first the owner and the admins).
 
 ## What a tool may do
 

@@ -606,6 +606,8 @@ def test_a_broken_file_is_dropped(tmp_path: Path, content: bytes) -> None:
 
 @posix
 def test_a_link_or_a_pipe_in_a_files_place(tmp_path: Path) -> None:
+    if sys.platform == "win32":  # the type checker does not read the mark above
+        return
     disk = Disk(tmp_path / "jay" / "a")
     now = datetime.now(timezone.utc)
     link, pipe = disk.keep(report(now, "a")), disk.keep(report(now, "b"))
