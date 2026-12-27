@@ -1,0 +1,650 @@
+{
+  "error": "{code, message} and, for the codes in `beside`, those fields too. A client takes a code it does not know as a refusal.",
+  "codes": {
+    "unauthenticated": "The proof is missing, unknown, ended, used or wrong; never which",
+    "sign_in_again": "The sign-in is more than five minutes old",
+    "no_project": "No open project names this person",
+    "invitation_waiting": "Invited, and the company's owner has not said yes yet; then the same command again",
+    "too_many_laptops": "Five laptops are paired for this person",
+    "key_known": "Make a new key pair",
+    "not_on_project": "Unknown, another company's, or the caller is not on it; never which",
+    "which_project": "Several fit: `projects` lists those the person is on; name one by its id",
+    "project_closed": "",
+    "sdk_off": "",
+    "licence_ended": "",
+    "machine_closed": "",
+    "environment_refused": "This person may not pair for `live`",
+    "limited_reach": "The person sees a part of the company's data alone, so makes no code",
+    "too_many_machines": "The licence's servers are all taken",
+    "code_refused": "Unknown, wrong, used or ended; never which",
+    "clock_off": "`jay_time` and `machine_time` are in the answer",
+    "machine_waiting": "Nobody has typed the server's fingerprint in Jay yet: the owner does for a live one, anyone of the company who may make its code for a test one",
+    "another_copy": "One copy at a time; `Retry-After` says when",
+    "action_refused": "The machine was paired for the other of `serve` and `run`",
+    "stopped": "The company has stopped its programs"
+  },
+  "beside": {
+    "which_project": {
+      "projects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "company": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "name",
+            "company"
+          ]
+        }
+      }
+    },
+    "clock_off": {
+      "jay_time": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "machine_time": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "header": {
+    "name": "Jay-Project",
+    "in": "header",
+    "says": "A laptop's call names its project by slug or id; `me` needs none."
+  },
+  "routes": {
+    "GET /sdk/v1/sign-in": {
+      "auth": null,
+      "says": "Where `jay login` signs a person in. Public values, from Jay's settings; empty settings: 503.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "authorize": {
+              "type": "string"
+            },
+            "token": {
+              "type": "string"
+            },
+            "client_id": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "authorize",
+            "token",
+            "client_id",
+            "scope"
+          ]
+        }
+      },
+      "refuses": {
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/laptops": {
+      "auth": "sign-in",
+      "says": "Pairs this laptop for the person who has just signed in (5 minutes at most). `replaced`: a laptop of theirs with this name was closed for it. The same key again answers the same machine. `waiting`: an invitation of theirs waits for its owner's yes.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "public_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$"
+          },
+          "id_token": {
+            "type": "string",
+            "pattern": "^[!-~]{1,4096}$"
+          }
+        },
+        "required": [
+          "public_key",
+          "name",
+          "id_token"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "machine_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "audience": {
+              "type": "string"
+            },
+            "ends_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "replaced": {
+              "type": "boolean"
+            },
+            "waiting": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "machine_id",
+            "audience",
+            "ends_at",
+            "replaced",
+            "waiting"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated",
+          "sign_in_again"
+        ],
+        "403": [
+          "invitation_waiting",
+          "sdk_off",
+          "licence_ended"
+        ],
+        "404": [
+          "no_project"
+        ],
+        "409": [
+          "too_many_laptops",
+          "key_known"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/codes": {
+      "auth": "sign-in",
+      "says": "A one-use code, for ten minutes, that pairs a server of a project. `project`: its slug or its id. `name`: the server's, chosen with the code; without it the server gets the name it sends to `enroll`.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "serve",
+              "run"
+            ]
+          },
+          "id_token": {
+            "type": "string",
+            "pattern": "^[!-~]{1,4096}$"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "environment",
+          "action",
+          "id_token"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^mach_[0-9a-f]{8}_[A-Za-z0-9_-]{22}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "code",
+            "expires_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated",
+          "sign_in_again"
+        ],
+        "403": [
+          "invitation_waiting",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "limited_reach"
+        ],
+        "404": [
+          "not_on_project"
+        ],
+        "409": [
+          "which_project",
+          "too_many_machines"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/enroll": {
+      "auth": null,
+      "says": "A server gives its public key for a code. The same code with the same key answers the same machine while the code lives. `fingerprint` is worked out by both; the server shows its own and stops when Jay's differs.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._ -]{0,63}$"
+          }
+        },
+        "required": [
+          "code",
+          "public_key",
+          "name"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "machine_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "fingerprint": {
+              "type": "string"
+            },
+            "audience": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "test",
+                "live"
+              ]
+            },
+            "ends_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "machine_id",
+            "fingerprint",
+            "audience",
+            "environment",
+            "ends_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "code_refused"
+        ],
+        "409": [
+          "too_many_machines"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/token": {
+      "auth": null,
+      "says": "A signed assertion for a ten-minute token. With `copy`: of one running copy, which holds a place. Without it: a token to look with, for `me` alone; it holds no place, is no second copy and has nothing to leave. `clock_off` comes only after the signature held.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "assertion": {
+            "type": "string",
+            "pattern": "^[!-~]{1,2048}$"
+          },
+          "copy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{22}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "assertion"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string",
+              "pattern": "^jmt_[0-9a-f]{12}_[A-Za-z0-9_-]{22,64}$"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "token",
+            "expires_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated",
+          "clock_off"
+        ],
+        "403": [
+          "machine_waiting",
+          "machine_closed"
+        ],
+        "409": [
+          "another_copy"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/leave": {
+      "auth": "token",
+      "says": "This copy ends; its place is free at once.",
+      "body": null,
+      "ok": {
+        "status": 204,
+        "body": null
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "GET /sdk/v1/me": {
+      "auth": "token",
+      "says": "Who is calling and what each project would answer now: `state` is `ok` or the code of the first refusal. It refuses only for the token and the machine. `person`: a laptop's; null for a server.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "machine": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "laptop",
+                    "server"
+                  ]
+                },
+                "action": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "serve",
+                        "run"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ends_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "action",
+                "ends_at"
+              ]
+            },
+            "person": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "licence_last_day": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "slug",
+                  "name",
+                  "company",
+                  "environment",
+                  "state",
+                  "licence_last_day"
+                ]
+              }
+            }
+          },
+          "required": [
+            "machine",
+            "person",
+            "projects"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed"
+        ],
+        "409": [
+          "another_copy"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    }
+  }
+}

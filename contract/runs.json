@@ -1,0 +1,835 @@
+{
+  "error": "As in access.json.",
+  "codes": {
+    "reading_closed": "The owner has not opened reading for the project",
+    "needs_real_data": "This caller gets sample rows, and a question needs real ones: use the package's fake",
+    "sum_not_set": "The owner has not set the project's monthly sum",
+    "whole_rows_not_said": "The system limits rows by person and the owner has not said that the project reads all of them",
+    "idempotency_conflict": "The key stands for another question",
+    "project_budget": "The project's sum for the day or the month is spent; `until` says when it begins again, and `Retry-After`",
+    "busy": "Too many of the project's questions wait; `Retry-After`",
+    "held": "The company or Jidai has paused reads; `Retry-After`",
+    "run_unknown": "Unknown, another caller's, or gone; never which",
+    "run_not_ended": "It has no rows yet",
+    "set_unknown": "The run has no such set",
+    "invalid_after": "Jay gave no such page",
+    "closed_kinds": "`kinds` that may not go to this project"
+  },
+  "beside": {
+    "project_budget": {
+      "until": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "closed_kinds": {
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "routes": {
+    "POST /sdk/v1/runs": {
+      "auth": "token",
+      "headers": {
+        "Idempotency-Key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{1,64}$"
+        }
+      },
+      "says": "One question, 1 to 2,000 characters, body 16 KB at most. The same key with the same question gives the run that is there, ended or not, and costs nothing; with another question it is refused. A key is one project's and one environment's, and finds its run for at least 24 hours.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "ok": {
+        "status": 202,
+        "body": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "answered",
+                "unverified",
+                "no_evidence",
+                "approval_required",
+                "refused",
+                "cancelled",
+                "failed"
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "answer": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer"
+                  },
+                  "step": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "step",
+                  "tool"
+                ]
+              }
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "n",
+                  "rows"
+                ]
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "state",
+            "outcome",
+            "code",
+            "answer",
+            "kinds",
+            "steps",
+            "sets",
+            "created_at",
+            "ended_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped",
+          "reading_closed",
+          "needs_real_data",
+          "sum_not_set",
+          "whole_rows_not_said"
+        ],
+        "404": [
+          "not_on_project"
+        ],
+        "409": [
+          "which_project",
+          "idempotency_conflict"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests",
+          "project_budget",
+          "busy"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable",
+          "held"
+        ]
+      }
+    },
+    "GET /sdk/v1/runs": {
+      "auth": "token",
+      "says": "This caller's own runs of the last 24 hours, newest first, 100 at most: where each stands. How it came out is said by the run itself; no words of a question or an answer.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "runs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "queued",
+                      "running",
+                      "succeeded",
+                      "failed",
+                      "cancelled"
+                    ]
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ended_at": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "key",
+                  "state",
+                  "created_at",
+                  "ended_at"
+                ]
+              }
+            }
+          },
+          "required": [
+            "runs"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped"
+        ],
+        "404": [
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "GET /sdk/v1/runs/{id}": {
+      "auth": "token",
+      "query": {
+        "wait": "0 to 25 seconds, 0 without it",
+        "seen": "the last step's number the caller has, 0 without it"
+      },
+      "says": "One run. With `wait` it answers when the run ends or has a step after `seen`, or when the time is over. `answer` is there once it succeeded, whatever the outcome: only `answered` means that each figure was found in what was read. `refused` has no answer and no sets; `kinds` names the kinds of data that may not go to this project. `steps` names steps and tools alone: the last 200, oldest first, numbered from 1.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "answered",
+                "unverified",
+                "no_evidence",
+                "approval_required",
+                "refused",
+                "cancelled",
+                "failed"
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "answer": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer"
+                  },
+                  "step": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "step",
+                  "tool"
+                ]
+              }
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "n",
+                  "rows"
+                ]
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "state",
+            "outcome",
+            "code",
+            "answer",
+            "kinds",
+            "steps",
+            "sets",
+            "created_at",
+            "ended_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped"
+        ],
+        "404": [
+          "not_on_project",
+          "run_unknown"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "GET /sdk/v1/runs/{id}/rows": {
+      "auth": "token",
+      "query": {
+        "set": "one of `sets`, its `n`",
+        "after": "the page before it gave it as `next`"
+      },
+      "says": "The rows of one set the answer read, in the form of a query's read. Before the run ended: 409 `run_not_ended`.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "money",
+                      "count",
+                      "quantity"
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "boolean",
+                          "integer",
+                          "decimal",
+                          "float",
+                          "date",
+                          "datetime",
+                          "time",
+                          "string",
+                          "binary"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "type"
+                ]
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "whole": {
+              "type": "boolean"
+            },
+            "why_part": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "rows",
+                    "values",
+                    "size",
+                    "masked"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "next": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "read_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "columns",
+            "rows",
+            "whole",
+            "why_part",
+            "next",
+            "read_at"
+          ]
+        }
+      },
+      "refuses": {
+        "400": [
+          "invalid_after"
+        ],
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped",
+          "closed_kinds"
+        ],
+        "404": [
+          "not_on_project",
+          "run_unknown",
+          "set_unknown"
+        ],
+        "409": [
+          "which_project",
+          "run_not_ended"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/runs/{id}/cancel": {
+      "auth": "token",
+      "says": "Asks the run to stop and gives it as it is; an ended one stays as it ended.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "answered",
+                "unverified",
+                "no_evidence",
+                "approval_required",
+                "refused",
+                "cancelled",
+                "failed"
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "answer": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer"
+                  },
+                  "step": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "step",
+                  "tool"
+                ]
+              }
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "n",
+                  "rows"
+                ]
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "state",
+            "outcome",
+            "code",
+            "answer",
+            "kinds",
+            "steps",
+            "sets",
+            "created_at",
+            "ended_at"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped"
+        ],
+        "404": [
+          "not_on_project",
+          "run_unknown"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    }
+  }
+}

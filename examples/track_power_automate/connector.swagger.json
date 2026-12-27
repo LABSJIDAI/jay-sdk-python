@@ -1,0 +1,204 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Jay",
+    "version": "1",
+    "description": "Tell Jay that a run of a flow started and ended."
+  },
+  "host": "REPLACE-WITH-YOUR-JAY-HOST",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "report_key": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "Authorization"
+    }
+  },
+  "security": [
+    {
+      "report_key": []
+    }
+  ],
+  "paths": {
+    "/sdk/v1/programs/{program}/runs": {
+      "post": {
+        "operationId": "StartRun",
+        "summary": "Start run",
+        "description": "A run has started. If stopped is true, do not do the work.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Program",
+            "description": "<project>__<program>, the one the key was made for",
+            "x-ms-url-encoding": "single"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "run_id"
+              ],
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "x-ms-summary": "Run id",
+                  "description": "New for each run"
+                },
+                "started_at": {
+                  "type": "string",
+                  "x-ms-summary": "Started at",
+                  "description": "A time with an offset, such as 2026-12-24T02:00:00Z",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "x-ms-summary": "Run id"
+                },
+                "stopped": {
+                  "type": "boolean",
+                  "x-ms-summary": "Stopped"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "A refusal or a fault",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "x-ms-summary": "Code"
+                },
+                "message": {
+                  "type": "string",
+                  "x-ms-summary": "Message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sdk/v1/programs/{program}/runs/{run_id}/end": {
+      "post": {
+        "operationId": "EndRun",
+        "summary": "End run",
+        "description": "A run has ended.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Program",
+            "description": "<project>__<program>, the one the key was made for",
+            "x-ms-url-encoding": "single"
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Run id",
+            "description": "The run_id the run was started with",
+            "x-ms-url-encoding": "single"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "x-ms-summary": "Outcome",
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "stopped"
+                  ]
+                },
+                "started_at": {
+                  "type": "string",
+                  "x-ms-summary": "Started at",
+                  "description": "A time with an offset, such as 2026-12-24T02:00:00Z",
+                  "format": "date-time"
+                },
+                "ended_at": {
+                  "type": "string",
+                  "x-ms-summary": "Ended at",
+                  "description": "A time with an offset, such as 2026-12-24T02:00:00Z",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "x-ms-summary": "Run id"
+                },
+                "outcome": {
+                  "type": "string",
+                  "x-ms-summary": "Outcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "A refusal or a fault",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "x-ms-summary": "Code"
+                },
+                "message": {
+                  "type": "string",
+                  "x-ms-summary": "Message"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

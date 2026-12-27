@@ -1,0 +1,683 @@
+{
+  "error": "As in access.json.",
+  "codes": {
+    "query_unknown": "Unknown, retired, or out of the project's reach; never which",
+    "which_system": "`systems` lists those that hold the key",
+    "invalid_arguments": "`parameter` names the first that is missing, unknown or of another type; never its value",
+    "closed_kinds": "`kinds` that may not go to this project",
+    "held_by_rule": "`kinds` the company's scan held back",
+    "whole_rows_not_said": "The system limits rows by person and the owner has not said that the project reads all of them",
+    "busy": "Another read of the project's system, or another list, is running; `Retry-After`",
+    "scan_window": "The night's scan holds the source; `Retry-After`",
+    "held": "The company or Jidai has paused reads; `Retry-After`",
+    "source_slow": "The source did not answer in time",
+    "source_refused": "The company's system refused the query and will refuse it again; whoever approved it has to look at it",
+    "invalid_after": "Jay gave no such page"
+  },
+  "beside": {
+    "which_system": {
+      "systems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "invalid_arguments": {
+      "parameter": {
+        "type": "string"
+      }
+    },
+    "closed_kinds": {
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "held_by_rule": {
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "routes": {
+    "GET /sdk/v1/queries": {
+      "auth": "token",
+      "says": "The approved queries this caller may use, in one order. `reading`: `closed` until the company's owner has opened reading for the project; the list is empty then. `sample`: this caller gets made-up rows from it, and then `choices` is null and `choice_count` says how many there are; so it is where this caller could not read the rows, or the company keeps such a value in. `system` is the name to send back.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "reading": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "queries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "tr": {
+                        "type": "string"
+                      },
+                      "en": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "tr",
+                      "en"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "area": {
+                    "type": "string"
+                  },
+                  "system": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "integer",
+                            "decimal",
+                            "date",
+                            "choice"
+                          ]
+                        },
+                        "label": {
+                          "type": "object",
+                          "properties": {
+                            "tr": {
+                              "type": "string"
+                            },
+                            "en": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tr",
+                            "en"
+                          ]
+                        },
+                        "max_length": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "choices": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "choice_count": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type",
+                        "label",
+                        "max_length",
+                        "choices",
+                        "choice_count"
+                      ]
+                    }
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "money",
+                            "count",
+                            "quantity"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "type": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "boolean",
+                                "integer",
+                                "decimal",
+                                "float",
+                                "date",
+                                "datetime",
+                                "time",
+                                "string",
+                                "binary"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "kind",
+                        "label",
+                        "unit",
+                        "type"
+                      ]
+                    }
+                  },
+                  "types_known": {
+                    "type": "boolean"
+                  },
+                  "sample": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "key",
+                  "version",
+                  "name",
+                  "description",
+                  "area",
+                  "system",
+                  "params",
+                  "columns",
+                  "types_known",
+                  "sample"
+                ]
+              }
+            }
+          },
+          "required": [
+            "reading",
+            "queries"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped"
+        ],
+        "404": [
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests",
+          "busy"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    },
+    "POST /sdk/v1/queries/{key}/read": {
+      "auth": "token",
+      "says": "One read, 10,000 rows and 8 MB at most, rows as lists in the columns' order. Decimal and money are text, a date is ISO text, `read_at` is UTC. Not whole: `why_part` says why. `next` is always null today; a client that is given one sends it as `after`. A page is not called part because another follows; a result is whole when each of its pages is.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "params": {
+            "type": "object"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "params"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "system": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "version",
+                "system"
+              ]
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "money",
+                      "count",
+                      "quantity"
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "boolean",
+                          "integer",
+                          "decimal",
+                          "float",
+                          "date",
+                          "datetime",
+                          "time",
+                          "string",
+                          "binary"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "type"
+                ]
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "whole": {
+              "type": "boolean"
+            },
+            "why_part": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "rows",
+                    "values",
+                    "size",
+                    "masked"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "next": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "read_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "sample": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "query",
+            "columns",
+            "rows",
+            "whole",
+            "why_part",
+            "next",
+            "read_at",
+            "sample"
+          ]
+        }
+      },
+      "refuses": {
+        "400": [
+          "invalid_after"
+        ],
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "licence_ended",
+          "environment_refused",
+          "action_refused",
+          "stopped",
+          "closed_kinds",
+          "held_by_rule",
+          "whole_rows_not_said"
+        ],
+        "404": [
+          "not_on_project",
+          "query_unknown"
+        ],
+        "409": [
+          "which_project",
+          "which_system"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_arguments",
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests",
+          "busy"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "502": [
+          "source_refused"
+        ],
+        "503": [
+          "unavailable",
+          "scan_window",
+          "held"
+        ],
+        "504": [
+          "source_slow"
+        ]
+      }
+    },
+    "GET /sdk/v1/me": {
+      "auth": "token",
+      "says": "Who is calling and what each project would answer now: `state` is `ok` or the code of the first refusal. It refuses only for the token and the machine. `person`: a laptop's; null for a server. `reading`: `closed` until the owner opened it for the project, `sample` when this caller gets made-up rows alone; `areas`: the names of those the project reads, in the company's words, empty when closed.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "machine": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "laptop",
+                    "server"
+                  ]
+                },
+                "action": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "serve",
+                        "run"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ends_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "action",
+                "ends_at"
+              ]
+            },
+            "person": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "projects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "company": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string",
+                    "enum": [
+                      "test",
+                      "live"
+                    ]
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "licence_last_day": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reading": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "closed",
+                      "sample"
+                    ]
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "slug",
+                  "name",
+                  "company",
+                  "environment",
+                  "state",
+                  "licence_last_day",
+                  "reading",
+                  "areas"
+                ]
+              }
+            }
+          },
+          "required": [
+            "machine",
+            "person",
+            "projects"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "machine_closed"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      }
+    }
+  }
+}

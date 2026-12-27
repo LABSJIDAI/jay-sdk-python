@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  # a branch's change is run by its pull request; a tag is release.yml's
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:  # release.yml runs these same checks before it builds
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        # the oldest the package takes and the newest there is
+        python: ["3.10", "3.15"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy --strict
+      - run: uv run pytest

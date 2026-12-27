@@ -1,0 +1,2156 @@
+{
+  "error": "As in calls.json.",
+  "limits": {
+    "body_bytes": {
+      "PUT /sdk/v1/agents": 8388608,
+      "POST /sdk/v1/agent-runs": 131072,
+      "else": 8192,
+      "POST /sdk/v1/agent-runs/{id}/answers": 131072,
+      "POST /sdk/v1/agent-runs/{id}/said": 16384
+    },
+    "poll_seconds": 25
+  },
+  "codes": {
+    "agent_unknown": "The project has no agent of that name, or it is stopped; never which",
+    "agent_run_unknown": "Unknown, or another program's; never which",
+    "question_unknown": "The task has no such question for this program",
+    "key_used": "The key stands for another task; which one is not said",
+    "not_approved": "`live` begins the version the owner approved",
+    "not_served": "On a laptop: `jay dev`, or this process, does not serve it",
+    "sum_not_set": "The owner has not set the project's monthly sum",
+    "reading_closed": "The owner has not opened reading for the project",
+    "needs_real_data": "This caller gets sample rows alone, and this needs real ones: use the package's fake",
+    "whole_rows_not_said": "The system limits rows by person and the owner has not said that the project reads all of them",
+    "project_budget": "The project's sum for the day or the month is spent; `until` says when it begins again, and `Retry-After`",
+    "too_many_waiting": "50 tasks wait already: the project's in `live`, this machine's in `test`",
+    "too_many_agents": "10 in a project",
+    "not_a_choice": "`choices` holds the ones there are",
+    "action_refused": "A key paired for `serve` alone sees no task",
+    "ability_unknown": "",
+    "function_unknown": "",
+    "limit_refused": "",
+    "environment_refused": "Contents of a `live` task are not given to a program",
+    "limited_reach": "The person who paired this server sees only a part of the company's data now",
+    "body_too_slow": "The whole body did not arrive within 30 seconds",
+    "conversations_not_held": "The agent was not declared with `conversations=True`",
+    "conversation_unknown": "Unknown, erased, past its days or another's; never which",
+    "conversation_busy": "A task of the conversation has not ended",
+    "ability_off": "The agent uses an ability the company has not switched on or set up",
+    "task_ended": "The task has ended",
+    "too_many_said": "20 lines a task",
+    "file_unknown": "The task has no such file",
+    "file_not_made": "The file could not be made",
+    "closed_kinds": "A kind of data in it may not go to this project; `kinds` names them",
+    "busy": "A file is being made; `Retry-After`"
+  },
+  "beside": {
+    "project_budget": {
+      "until": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "not_a_choice": {
+      "choices": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "ability_off": {
+      "ability": {
+        "type": "string"
+      }
+    },
+    "closed_kinds": {
+      "kinds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "bridge": [
+    "A task's calls come through a tool's `calls/claim`, with nothing new in its form. `context.run_id` is the task, `context.person` empty in `live`.",
+    "`kind` `call`: a function of an agent this machine declared, by the function's own digest.",
+    "`kind` `check`: `tool` is the check's name, `digest` the agent's, `arguments` is {\"output\": the result, \"work\": how it was reached}. It ends `done` when it holds, whatever `result` says; `failed` with `error` when the check raised `TryAgain`, with its words; `failed` without `error` when anything else was raised.",
+    "`work` is {\"calls\": [{\"tool\", \"arguments\", \"ok\", \"result\"}], \"questions\": [{\"to\": the role, \"answered\"}], \"whole\"}, in the order they were made: the agent's own functions alone, what each was given and gave back (`result` null where `ok` is false), and whom it asked (`to` is the role the agent asked for, without `role:`, whoever answers in the end; the yes before an `ask_first` call is no question here, and a call that was refused stands with `ok` false). No read of `data`, no word of a person, no other check. At most 100 calls and 1 MB; where that cuts, the oldest go and `whole` is false."
+  ],
+  "routes": {
+    "PUT /sdk/v1/agents": {
+      "says": "The whole set of agents this machine serves, beside `PUT /sdk/v1/tools`; one that is left out is served by it no more, so the package sends it always, an empty list too, and an empty list is never refused for want of agents. For a machine paired for `serve`, and a laptop. `state` as a tool's. One bad definition refuses the whole; `field` begins with the agent's slug. A field beside `agents` is refused like one inside (422 `invalid_request`, `field` its name).",
+      "body": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "agents"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "agents": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "maxLength": 38
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "approved",
+                      "refused",
+                      "withdrawn"
+                    ]
+                  },
+                  "functions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+                        },
+                        "digest": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "digest"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "slug",
+                  "digest",
+                  "state",
+                  "functions"
+                ]
+              }
+            }
+          },
+          "required": [
+            "agents"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "not_on_project"
+        ],
+        "408": [
+          "body_too_slow"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "ability_unknown",
+          "effect_missing",
+          "effect_refused",
+          "function_unknown",
+          "invalid_request",
+          "limit_refused",
+          "name_refused",
+          "name_taken",
+          "returns_missing",
+          "shape_refused",
+          "too_large",
+          "too_long",
+          "too_many_agents",
+          "unknown_kind",
+          "words_missing",
+          "words_refused"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "POST /sdk/v1/agent-runs": {
+      "says": "Begins a task. `key`: 1 to 64 of A-Za-z0-9._:-. The same key with the same words, version and program gives the task that is there, whatever its state, and costs nothing; anything else under it is refused. `digest` null: in `live` the approved version, on a laptop the one it serves. `reused` says that it was there. A field Jay does not know is refused (422 `invalid_request`, `field` its name), never dropped: a task costs money. A task that was there (`reused`) is answered 200, a new one 202. `task`: 1 to 8,000 characters, not blank. `conversation`: null, \"new\", or a conversation's id to go on with; the agent must have been declared with `conversations=True`.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 38
+          },
+          "key": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conversation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "agent",
+          "key",
+          "task"
+        ]
+      },
+      "ok": {
+        "status": 202,
+        "body": {
+          "type": "object",
+          "properties": {
+            "run": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "agent": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "maxLength": 38
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "environment": {
+                  "type": "string",
+                  "enum": [
+                    "test",
+                    "live"
+                  ]
+                },
+                "key": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "description": "queued, working, waiting, done, not_met, stopped, failed; one a client does not know is still going"
+                },
+                "waits_for": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wait_until": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "check": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "the broken check's name when `reason` is check_broke"
+                },
+                "question": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "about": {
+                          "type": "string",
+                          "enum": [
+                            "question",
+                            "call"
+                          ]
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "choices": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "why": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "until": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "about",
+                        "text",
+                        "choices",
+                        "until"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "steps": {
+                  "type": "integer"
+                },
+                "worked_seconds": {
+                  "type": "integer"
+                },
+                "cost_usd": {
+                  "type": "string",
+                  "format": "decimal"
+                },
+                "limits": {
+                  "type": "object",
+                  "properties": {
+                    "steps": {
+                      "type": "integer"
+                    },
+                    "hours": {
+                      "type": "number"
+                    },
+                    "usd": {
+                      "type": "string",
+                      "format": "decimal"
+                    }
+                  },
+                  "required": [
+                    "steps",
+                    "hours",
+                    "usd"
+                  ]
+                },
+                "output": {},
+                "unfinished": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "output": {},
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "check": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "says": {
+                                "type": "string"
+                              },
+                              "why": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "shape",
+                                      "no_source",
+                                      "only_given",
+                                      "nothing_read",
+                                      "check",
+                                      "not_asked",
+                                      "not_held",
+                                      "cant_tell",
+                                      "not_read"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "shape: not what the output schema asks. no_source: a number no read and no answer of a function holds. only_given: a function only gave the number back. nothing_read: an empty list and nothing was read. check: one of the agent's checks does not hold. not_asked: a check that was never asked. not_held, cant_tell, not_read: a line of `done_when` that did not hold, could not be judged or was not read. Null: a line kept before this field."
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "check",
+                              "says"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "output",
+                        "lines"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "figures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "end": {
+                        "type": "string",
+                        "enum": [
+                          "found",
+                          "from_function",
+                          "worked",
+                          "not_found",
+                          "not_judged"
+                        ]
+                      },
+                      "set": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "column": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "value",
+                      "end",
+                      "set",
+                      "column"
+                    ]
+                  }
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "last_event": {
+                  "type": "integer"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ended_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "conversation": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "anew": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "version",
+                        "rights",
+                        "reads_gone",
+                        "too_long"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "report"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "kind"
+                    ]
+                  }
+                },
+                "said_unread": {
+                  "type": "integer"
+                },
+                "held_until": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "agent",
+                "digest",
+                "environment",
+                "key",
+                "state",
+                "waits_for",
+                "wait_until",
+                "held_until",
+                "reason",
+                "check",
+                "question",
+                "steps",
+                "worked_seconds",
+                "cost_usd",
+                "limits",
+                "output",
+                "unfinished",
+                "figures",
+                "kinds",
+                "last_event",
+                "created_at",
+                "ended_at",
+                "conversation",
+                "anew",
+                "files",
+                "said_unread"
+              ]
+            },
+            "reused": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "run",
+            "reused"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "needs_real_data",
+          "project_closed",
+          "reading_closed",
+          "sdk_off",
+          "stopped",
+          "sum_not_set",
+          "whole_rows_not_said"
+        ],
+        "404": [
+          "agent_unknown",
+          "conversation_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "ability_off",
+          "conversation_busy",
+          "conversations_not_held",
+          "key_used",
+          "not_approved",
+          "not_served",
+          "which_project"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "project_budget",
+          "too_many_requests",
+          "too_many_waiting"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ],
+        "408": [
+          "body_too_slow"
+        ]
+      },
+      "auth": "token"
+    },
+    "GET /sdk/v1/agent-runs/{id}": {
+      "says": "One task of the program that began it. `output` once it is `done`; `unfinished` once it is `not_met`, with the lines that do not hold; `figures` with either. `kinds` with `failed` and the reason `closed_kinds`: what may not go to this project. `question` only when this program may answer it. All contents go seven days after the end: then `reason` stays and `output` is null. Reasons of `failed` a client may meet: closed_kinds, too_many_steps, too_many_hours, too_long (the history no longer fits the model), going_round (the same call over and over, or no call); more may come. Reasons of `failed` also: model_refused, check_broke (the check's name is `check`, and the `ended` event's `name`), jay_error, no_answer, no_server, no_money; of `stopped`: approval_gone, project_closed, rights_narrowed, held, erased, or none (a program or a person stopped it).",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "agent": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 38
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "test",
+                "live"
+              ]
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "description": "queued, working, waiting, done, not_met, stopped, failed; one a client does not know is still going"
+            },
+            "waits_for": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wait_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "check": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "the broken check's name when `reason` is check_broke"
+            },
+            "question": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "about": {
+                      "type": "string",
+                      "enum": [
+                        "question",
+                        "call"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "why": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "until": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "about",
+                    "text",
+                    "choices",
+                    "until"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "steps": {
+              "type": "integer"
+            },
+            "worked_seconds": {
+              "type": "integer"
+            },
+            "cost_usd": {
+              "type": "string",
+              "format": "decimal"
+            },
+            "limits": {
+              "type": "object",
+              "properties": {
+                "steps": {
+                  "type": "integer"
+                },
+                "hours": {
+                  "type": "number"
+                },
+                "usd": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              },
+              "required": [
+                "steps",
+                "hours",
+                "usd"
+              ]
+            },
+            "output": {},
+            "unfinished": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "output": {},
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "check": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "shape",
+                                  "no_source",
+                                  "only_given",
+                                  "nothing_read",
+                                  "check",
+                                  "not_asked",
+                                  "not_held",
+                                  "cant_tell",
+                                  "not_read"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "shape: not what the output schema asks. no_source: a number no read and no answer of a function holds. only_given: a function only gave the number back. nothing_read: an empty list and nothing was read. check: one of the agent's checks does not hold. not_asked: a check that was never asked. not_held, cant_tell, not_read: a line of `done_when` that did not hold, could not be judged or was not read. Null: a line kept before this field."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "check",
+                          "says"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "output",
+                    "lines"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "found",
+                      "from_function",
+                      "worked",
+                      "not_found",
+                      "not_judged"
+                    ]
+                  },
+                  "set": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "column": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "value",
+                  "end",
+                  "set",
+                  "column"
+                ]
+              }
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "last_event": {
+              "type": "integer"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conversation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "anew": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "version",
+                    "rights",
+                    "reads_gone",
+                    "too_long"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "report"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind"
+                ]
+              }
+            },
+            "said_unread": {
+              "type": "integer"
+            },
+            "held_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "agent",
+            "digest",
+            "environment",
+            "key",
+            "state",
+            "waits_for",
+            "wait_until",
+            "held_until",
+            "reason",
+            "check",
+            "question",
+            "steps",
+            "worked_seconds",
+            "cost_usd",
+            "limits",
+            "output",
+            "unfinished",
+            "figures",
+            "kinds",
+            "last_event",
+            "created_at",
+            "ended_at",
+            "conversation",
+            "anew",
+            "files",
+            "said_unread"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "GET /sdk/v1/agent-runs/{id}/events": {
+      "query": {
+        "after": "the last number seen, 0 without it",
+        "wait": "0 to 25 seconds, 0 without it"
+      },
+      "says": "Events after that number, 200 at most, oldest first, kept 13 months. `kind`: begun, step_begun, called, step_ended, waits, answered, goes_on, raised, ended, said (a line said to the task, with none of its words); a client passes over one it does not know. `called` is one call that was made: `name` is a function of the company's by its own name, or an ability of Jay's as `jay:data`, `jay:queries`, `jay:ask_person`. A model is never named: `name` is null there. A step is `step_begun`, its calls that were made, `step_ended`: each once, whether a call was made or not. `state` is the task's: with an empty list and a state that has ended there is no more. `outcome` is an open list. Of `step_ended`: done, calls_refused, refused, cut, no_call, going_round, not_run, no_reply, unfinished, not_kept (the last four may come with no step and no `step_begun`). `goes_on` with the outcome `held` says that a hold was lifted, not that the task works: the state says that. An event may follow `ended` (a cost counted after a stop): never wait for `ended` as the last line.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "n": {
+                    "type": "integer"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "step": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "milliseconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "usd": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "decimal"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outcome": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "n",
+                  "at",
+                  "kind",
+                  "step",
+                  "name",
+                  "milliseconds",
+                  "usd",
+                  "outcome"
+                ]
+              }
+            },
+            "state": {
+              "type": "string",
+              "description": "queued, working, waiting, done, not_met, stopped, failed; one a client does not know is still going"
+            }
+          },
+          "required": [
+            "events",
+            "state"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "GET /sdk/v1/agent-runs/{id}/transcript": {
+      "says": "What the model was given and did, in `test`, to the developer who began it; in `live` 403 `environment_refused`.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "turns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "step": {
+                    "type": "integer"
+                  },
+                  "who": {
+                    "type": "string",
+                    "enum": [
+                      "task",
+                      "model",
+                      "function",
+                      "jay",
+                      "person"
+                    ]
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "step",
+                  "who",
+                  "name",
+                  "text"
+                ]
+              }
+            }
+          },
+          "required": [
+            "turns"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "POST /sdk/v1/agent-runs/{id}/stop": {
+      "says": "Stops it at its next step; one that has ended stays as it ended.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "agent": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "maxLength": 38
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "test",
+                "live"
+              ]
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "type": "string",
+              "description": "queued, working, waiting, done, not_met, stopped, failed; one a client does not know is still going"
+            },
+            "waits_for": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wait_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "check": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "the broken check's name when `reason` is check_broke"
+            },
+            "question": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "about": {
+                      "type": "string",
+                      "enum": [
+                        "question",
+                        "call"
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "why": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "until": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "about",
+                    "text",
+                    "choices",
+                    "until"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "steps": {
+              "type": "integer"
+            },
+            "worked_seconds": {
+              "type": "integer"
+            },
+            "cost_usd": {
+              "type": "string",
+              "format": "decimal"
+            },
+            "limits": {
+              "type": "object",
+              "properties": {
+                "steps": {
+                  "type": "integer"
+                },
+                "hours": {
+                  "type": "number"
+                },
+                "usd": {
+                  "type": "string",
+                  "format": "decimal"
+                }
+              },
+              "required": [
+                "steps",
+                "hours",
+                "usd"
+              ]
+            },
+            "output": {},
+            "unfinished": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "output": {},
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "check": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "says": {
+                            "type": "string"
+                          },
+                          "why": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "shape",
+                                  "no_source",
+                                  "only_given",
+                                  "nothing_read",
+                                  "check",
+                                  "not_asked",
+                                  "not_held",
+                                  "cant_tell",
+                                  "not_read"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "shape: not what the output schema asks. no_source: a number no read and no answer of a function holds. only_given: a function only gave the number back. nothing_read: an empty list and nothing was read. check: one of the agent's checks does not hold. not_asked: a check that was never asked. not_held, cant_tell, not_read: a line of `done_when` that did not hold, could not be judged or was not read. Null: a line kept before this field."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "check",
+                          "says"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "output",
+                    "lines"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "figures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "end": {
+                    "type": "string",
+                    "enum": [
+                      "found",
+                      "from_function",
+                      "worked",
+                      "not_found",
+                      "not_judged"
+                    ]
+                  },
+                  "set": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "column": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "value",
+                  "end",
+                  "set",
+                  "column"
+                ]
+              }
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "last_event": {
+              "type": "integer"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "ended_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "conversation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "anew": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "version",
+                    "rights",
+                    "reads_gone",
+                    "too_long"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "report"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind"
+                ]
+              }
+            },
+            "said_unread": {
+              "type": "integer"
+            },
+            "held_until": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "agent",
+            "digest",
+            "environment",
+            "key",
+            "state",
+            "waits_for",
+            "wait_until",
+            "held_until",
+            "reason",
+            "check",
+            "question",
+            "steps",
+            "worked_seconds",
+            "cost_usd",
+            "limits",
+            "output",
+            "unfinished",
+            "figures",
+            "kinds",
+            "last_event",
+            "created_at",
+            "ended_at",
+            "conversation",
+            "anew",
+            "files",
+            "said_unread"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "POST /sdk/v1/agent-runs/{id}/answers": {
+      "says": "The answer to `question`, by the program that began the task, never to one that a colleague was asked. One of its choices, or words where it gave none, 1,000 characters. `taken` false: answered already with something else, or its time is over; the same answer sent again (its reply was lost) is true again.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "question_id"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "taken": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "taken"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project",
+          "question_unknown"
+        ],
+        "408": [
+          "body_too_slow"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request",
+          "not_a_choice"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "POST /sdk/v1/agent-runs/{id}/said": {
+      "says": "A line for the task's next step, kept once for its `id` (the same id with the same words is taken again, also after the end). It answers no question: a task that waits for a person goes on waiting. 20 lines a task.",
+      "body": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "words": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "id",
+          "words"
+        ]
+      },
+      "ok": {
+        "status": 200,
+        "body": {
+          "type": "object",
+          "properties": {
+            "taken": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "taken"
+          ]
+        }
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "not_on_project"
+        ],
+        "408": [
+          "body_too_slow"
+        ],
+        "409": [
+          "key_used",
+          "task_ended",
+          "too_many_said",
+          "which_project"
+        ],
+        "413": [
+          "payload_too_large"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "GET /sdk/v1/agent-runs/{id}/files/{file}": {
+      "query": {
+        "format": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "docx",
+                "pptx"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lang": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "tr",
+                "en"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "says": "A file of the task's report, as bytes, made when asked (seconds to a minute; one for a program at a time). `format` pdf where left out; `lang` the person's language where left out. With `Content-Type`, `Content-Length` and `Content-Disposition`.",
+      "body": null,
+      "ok": {
+        "status": 200,
+        "body": null
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "closed_kinds",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "needs_real_data",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "agent_run_unknown",
+          "file_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "422": [
+          "invalid_request"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "502": [
+          "file_not_made"
+        ],
+        "503": [
+          "busy",
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    },
+    "DELETE /sdk/v1/agent-conversations/{id}": {
+      "says": "Erases a conversation: its words, reads and results at once; a task at work in it ends `stopped`, `erased`. The steps' list and the costs stay.",
+      "body": null,
+      "ok": {
+        "status": 204,
+        "body": null
+      },
+      "refuses": {
+        "401": [
+          "unauthenticated"
+        ],
+        "403": [
+          "action_refused",
+          "environment_refused",
+          "licence_ended",
+          "limited_reach",
+          "machine_closed",
+          "project_closed",
+          "sdk_off",
+          "stopped"
+        ],
+        "404": [
+          "conversation_unknown",
+          "not_on_project"
+        ],
+        "409": [
+          "which_project"
+        ],
+        "429": [
+          "too_many_requests"
+        ],
+        "500": [
+          "internal_error"
+        ],
+        "503": [
+          "unavailable"
+        ]
+      },
+      "auth": "token"
+    }
+  }
+}

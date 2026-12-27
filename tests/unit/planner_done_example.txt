@@ -1,0 +1,38 @@
+from pathlib import Path
+from jay_sdk import Agent, Jay, Limits, Rows, ToolError, TryAgain, Worked, tool
+from jay_sdk.abilities import ask_person, data
+
+jay = Jay()
+
+@tool(effect="read", returns=())
+def capacity(orders: Rows, line: str) -> Capacity:   # the rows come beside the call, not through the model
+    """Hours each open order needs on a line, and the hours the line has."""
+    if line not in own_database.lines():
+        raise ToolError("No such line; the lines are L1 to L6")      # words the agent can act on
+    return own_database.capacity(orders, line)
+
+class Plan(BaseModel):                               # the developer's own class
+    stops: list[Stop]
+    open_orders: int                                 # must be found in what was read
+    total_hours: Worked[Decimal]                     # worked out by the agent, and shown as that
+
+planner = Agent(
+    slug="maintenance-planner",
+    description="Plans next week's maintenance: which line, which day, how long.",   # what the owner reads first
+    instructions=Path("instructions.md"),
+    tools=[capacity, data, ask_person("role:maintenance-lead")],
+    output=Plan,
+    done_when=["Each stop has its reason"],
+    limits=Limits(steps=60, hours=2, usd=3),
+)
+
+@planner.check
+def one_stop_a_day(plan: Plan) -> None:              # the company's own rule, in code
+    """No line stops twice on one day."""              # the owner reads this line before the yes
+    if plan.two_stops_on_one_line():
+        raise TryAgain("Two stops on one line on the same day; move one of them")
+
+run = jay.agents.run(planner, "Plan next week's maintenance", key="plan-2027-01")
+for event in run.events():                           # which step, which tool, who is being waited for
+    print(event)
+print(run.output, run.cost_usd, run.steps)

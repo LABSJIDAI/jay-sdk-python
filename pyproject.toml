@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jay-sdk"
+dynamic = ["version"]
+description = "Read your company's data through Jay, and tell Jay when a run of your program starts and ends."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "JIDAI LABS LLC" }]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/LABSJIDAI/jay-sdk-python"
+Changelog = "https://github.com/LABSJIDAI/jay-sdk-python/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+cli = [
+    "cryptography>=46.0.0",
+]
+
+[project.scripts]
+jay = "jay_sdk._cli:main"
+
+[tool.hatch.version]
+path = "src/jay_sdk/_client.py"
+
+# Named one by one: a release holds nothing that happens to lie in the folder.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src", "/tests", "/examples", "/docs", "/contract", "/pyproject.toml",
+    "/README.md", "/AGENTS.md", "/CHANGELOG.md", "/CONTRIBUTING.md", "/SECURITY.md",
+    "/LICENSE", "/NOTICE", "/TRADEMARK.md",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "examples"]
+mypy_path = ["tests", "examples/late_orders", "examples/line_status_tool"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "examples"]
+pythonpath = ["tests"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["error"]
+
+[dependency-groups]
+dev = [
+    "cryptography>=46.0.0",
+    "mypy>=2.5.0",
+    "pydantic>=2.14.4",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
