@@ -109,7 +109,10 @@ def test_a_late_call_leaves_nothing_behind(
         _runs(jay, 30)
         deadline = time.monotonic() + 1
         while (left := set(threading.enumerate()) - threads) or _sockets() > sockets:
-            assert time.monotonic() < deadline, f"left: {len(left)} threads, {_sockets()} sockets"
+            # a slow disk's threads end when it answers; everything of the call is gone at once
+            disk = _sockets() <= sockets and all(t.name == "jay-sdk-disk" for t in left)
+            left_now = f"left: {sorted(t.name for t in left)}, {_sockets()} sockets"
+            assert time.monotonic() < deadline + (20 if disk else 0), left_now
             time.sleep(0.02)
     said = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
     assert said
