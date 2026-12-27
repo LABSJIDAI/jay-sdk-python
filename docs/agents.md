@@ -46,8 +46,9 @@ def hours_needed(orders: Rows) -> Decimal:
     """Hours that the orders need."""
     # The agent names a set it has read. A row is a dict by column, the names those of the
     # read, money and decimals a Decimal, a date a date: {"number": "A-1", "hours": Decimal(6)}
-    if any("hours" not in order for order in orders):
-        raise ToolError('I need the columns "number" and "hours"')  # the agent asks again
+    # An empty cell is None: refuse it in words, and the agent asks again
+    if any(order.get("hours") is None for order in orders):
+        raise ToolError('I need the columns "number" and "hours", with hours in every row')
     # `str`: a column that Jay gives as a float adds up too
     return sum((Decimal(str(order["hours"])) for order in orders), Decimal(0))
 
@@ -97,6 +98,9 @@ work ([below](#give-one-a-task)).
   its own names says them in its docstring and raises `ToolError` with the names it wants, and
   the agent asks again. **A set is always whole:** one that Jay cannot give whole (see
   [Sizes](#sizes), below) is refused to the agent, never cut.
+- **A cell can be empty, and is then `None`:** a group that sold nothing has no sum. Look for it
+  before you count, and say in a `ToolError` which column must be filled. An error of any other
+  kind reaches the agent without its words, so it has to guess what was wrong.
 
 ## How much it thinks
 
