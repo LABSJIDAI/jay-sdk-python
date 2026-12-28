@@ -159,9 +159,17 @@ data: a task that has sample rows only is refused them. `margin` by salesperson 
 
 ## A yes before a call
 
-With `ask_first=[...]` the task waits before each call of such a function for a person's yes. A
-function only reads, so for what cannot be undone the agent proposes, a person says yes, and your
-program acts:
+With `ask_first=[...]` the task waits before each call of such a function for a person's yes.
+
+**Put a function there that carries text out of your company,** such as a search in a supplier's
+portal: what it is asked is written by the agent, from what the agent has read. An agent takes
+what a function, a row or a person answers as information, never as an order. A small model
+keeps to that less strictly: in Jay's own trials an agent on `fast` did an extra errand that a
+colleague had written into an answer, and one on the default model did not. So if such a function
+cannot wait for a yes, do not set its agent to `fast`.
+
+A function only reads, so for what cannot be undone the agent proposes, a person says yes, and
+your program acts:
 
 ```python
 from collections.abc import Callable
