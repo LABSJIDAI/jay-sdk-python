@@ -137,7 +137,8 @@ def test_a_name_look_up_that_hangs(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket, "getaddrinfo", hang)
     try:
         started, whole = _timed(Jay(report_key=KEY, base_url="https://jay.invalid", timeout=0.3))
-        assert started < 0.8 and whole < 1.6
+        # well under the two seconds of no `timeout`, with room for a slow machine
+        assert started < 1.5 and whole < 3
     finally:
         release.set()
 

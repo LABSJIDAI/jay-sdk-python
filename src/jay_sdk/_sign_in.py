@@ -86,10 +86,12 @@ def sign_in(
             opened = False
         if not opened:
             raise SignInError("no_browser")
-        # in short waits, so that Ctrl-C is heard on every system
-        while not listener.done.wait(0.1):
+        # Short sleeps, so that Ctrl-C is heard on every system; not `done.wait`, in whose lock a
+        # Ctrl-C at the wrong instant ends as a RuntimeError.
+        while not listener.done.is_set():
             if time.monotonic() >= deadline:
                 raise SignInError("timeout")
+            time.sleep(0.1)
     finally:
         listener.shutdown()
         listener.server_close()
