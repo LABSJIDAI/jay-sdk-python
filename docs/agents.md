@@ -465,7 +465,9 @@ with jay.agents.run(planner, "Plan next week's maintenance", key="plan-2027-01")
 - A task that has ended may for a while not be looked at (a restart of Jay, a busy company):
   `get`, `wait`, `events` and `transcript` then raise `NotReady`; it has not failed, ask again.
 - `run.held_until` is the moment till when Jay holds a task (a stop or a pause by the owner, a
-  month's money), None while nothing holds it. It will go on: there is nothing you need do.
+  month's money, or all that it may read being closed for now), None while nothing holds it. Its
+  `run.state` stays as it was, `working` for example. The agent's page in Jay says why. It goes
+  on by itself once that is over: there is nothing you need do in the program.
 - `run.stop()` stops a task at its next step.
 - `jay init --agent planner` makes a folder with an agent, its instructions, a function and a
   trial. `jay dev agent.py` runs it, shows each step, asks you in the terminal what the agent
@@ -647,8 +649,9 @@ for file in run.files:
 
 `run.files` holds this task's newest report, and is empty while none could be sent. `file.save(path,
 format="pdf", lang=None)` takes `pdf`, `docx` or `pptx`, in `tr` or `en`. Where `lang` is left out
-it is that of the person the task was asked for, Turkish for a server's task. The file is made when you ask, which takes a few seconds to a minute, one at a
-time; a file that is there is replaced (a link there is replaced by the file, what it led to is
+it is that of the person the task was asked for, or for a server's task of the person who
+answers for the agent in Jay. The file is made when you ask, which takes a few seconds to a
+minute, one at a time; a file that is there is replaced (a link there is replaced by the file, what it led to is
 left alone), and a download that breaks leaves it as it was. One that is killed may leave a
 hidden `.tmp` file beside it, which is yours to delete. It
 raises `OSError` where the path cannot be written, `JayError` (see its `code`) where Jay gives
